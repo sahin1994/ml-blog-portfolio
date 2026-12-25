@@ -36,14 +36,16 @@ const projects = published(await getCollection('projects'))
       {posts.map((post) => <PostRow post={post} />)}
     </section>
 
-    <section class="mt-4 border-t border-border pt-5">
-      <div class="flex items-baseline justify-between py-3">
-        <h2 class="text-[15px] font-medium">Selected projects</h2>
-        <a href="/projects" class="text-[13px] text-accent-text">all projects <i class="ti ti-arrow-right" aria-hidden="true"></i></a>
-      </div>
-      <div class="grid gap-3 sm:grid-cols-3">
-        {projects.map((project) => <ProjectCard project={project} />)}
-      </div>
-    </section>
+    {projects.length > 0 && (
+      <section class="mt-4 border-t border-border pt-5">
+        <div class="flex items-baseline justify-between py-3">
+          <h2 class="text-[15px] font-medium">Selected projects</h2>
+          <a href="/projects" class="text-[13px] text-accent-text">all projects <i class="ti ti-arrow-right" aria-hidden="true"></i></a>
+        </div>
+        <div class="grid gap-3 sm:grid-cols-3">
+          {projects.map((project) => <ProjectCard project={project} />)}
+        </div>
+      </section>
+    )}
   </div>
 </BaseLayout>

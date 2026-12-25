@@ -1,5 +1,11 @@
 ---
+import { getCollection } from 'astro:content';
 import { SITE, NAV } from '../consts';
+import { published } from '../utils';
+
+// Hide the projects link until there is at least one published project.
+const hasProjects = published(await getCollection('projects')).length > 0;
+const navItems = NAV.filter((item) => item.href !== '/projects' || hasProjects);
 const path = Astro.url.pathname;
 const isActive = (href: string) => path === href || path.startsWith(href + '/');
 ---
@@ -16,7 +22,7 @@ const isActive = (href: string) => path === href || path.startsWith(href + '/');
 
     <div class="flex items-center gap-5 text-sm text-text-secondary">
       {
-        NAV.map((item) => (
+        navItems.map((item) => (
           <a
             href={item.href}
             class:list={['hover:text-text', isActive(item.href) && 'text-accent-text']}
