@@ -10,7 +10,7 @@ import cloudflare from "@astrojs/cloudflare";
 
 // Live deployment URL. Change to your custom domain when you add one.
 export default defineConfig({
-  site: 'https://cloudflare-workers-autoconfig-ml-blog-portfolio.sahin-samia.workers.dev',
+  site: 'https://ml-blog-portfolio.sahin-samia.workers.dev',
   integrations: [mdx(), sitemap()],
 
   vite: {

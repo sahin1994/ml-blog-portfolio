@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://cloudflare-workers-autoconfig-ml-blog-portfolio.sahin-samia.workers.dev/sitemap-index.xml
+Sitemap: https://ml-blog-portfolio.sahin-samia.workers.dev/sitemap-index.xml
