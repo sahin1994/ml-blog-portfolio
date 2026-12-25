@@ -1,76 +1,46 @@
 ---
-import { getCollection } from 'astro:content';
 import { SITE, NAV } from '../consts';
-import { published } from '../utils';
-
-// Hide the projects link until there is at least one published project.
-const hasProjects = published(await getCollection('projects')).length > 0;
-const navItems = NAV.filter((item) => item.href !== '/projects' || hasProjects);
+import Icon from './Icon.astro';
 const path = Astro.url.pathname;
 const isActive = (href: string) => path === href || path.startsWith(href + '/');
 ---
-
-<header class="sticky top-0 z-50 border-b border-border bg-bg/85 backdrop-blur-md">
-  <nav class="mx-auto flex max-w-3xl items-center justify-between px-6 py-3.5">
-    <a href="/" class="flex items-center gap-2.5 font-serif text-[17px] font-medium">
-      <span
-        class="flex h-[22px] w-[22px] items-center justify-center rounded-md bg-accent text-[13px] text-white"
-        >{SITE.name.charAt(0).toLowerCase()}</span
-      >
-      {SITE.name.toLowerCase()}
-    </a>
-
-    <div class="flex items-center gap-5 text-sm text-text-secondary">
-      {
-        navItems.map((item) => (
-          <a
-            href={item.href}
-            class:list={['hover:text-text', isActive(item.href) && 'text-accent-text']}
-          >
-            {item.label}
-          </a>
-        ))
-      }
-      <button
-        id="search-open"
-        aria-label="Search"
-        class="text-base text-text-muted hover:text-text"
-      >
-        <i class="ti ti-search" aria-hidden="true"></i>
-      </button>
-      <a
-        href="https://github.com/sahin1994"
-        aria-label="GitHub"
-        class="text-base text-text-muted hover:text-text"
-      >
-        <i class="ti ti-brand-github" aria-hidden="true"></i>
-      </a>
-      <button
-        id="theme-toggle"
-        aria-label="Toggle theme"
-        class="text-base text-text-muted hover:text-text"
-      >
-        <i class="ti ti-moon" aria-hidden="true"></i>
-      </button>
+<a href="#main" class="skip">Skip to content</a>
+<header class="nav">
+  <div class="wrap nav-in">
+    <a href="/" class="name">{SITE.name}</a>
+    <nav aria-label="Main">
+      {NAV.map((i) => <a href={i.href} aria-current={isActive(i.href) ? 'page' : undefined}><span>{i.label}</span></a>)}
+    </nav>
+    <div class="tools">
+      <button id="search-open" class="icon-btn" aria-label="Search the site"><Icon name="search" /></button>
+      <button id="theme-toggle" class="icon-btn" aria-label="Switch between light and dark"><Icon name="theme" /></button>
     </div>
-  </nav>
+  </div>
 </header>
-
+<style>
+  .skip { position: absolute; left: -999px; }
+  .skip:focus { left: 1rem; top: 0.5rem; z-index: 100; background: var(--mark); color: var(--on-mark); padding: 0.5rem 1rem; }
+  .nav { position: sticky; top: 0; z-index: 50; background: var(--bg); border-bottom: 1px solid var(--border); }
+  .nav-in { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 1rem; }
+  .name { font-weight: 750; font-size: 1.1875rem; letter-spacing: -0.02em; padding-block: 0.6rem; }
+  .tools { display: flex; margin-right: -0.75rem; }
+  nav { grid-row: 2; grid-column: 1 / -1; display: flex; gap: clamp(0.8rem, 4.4vw, 1.5rem); }
+  nav a { display: flex; align-items: center; min-height: 2.75rem; font-weight: 550; color: var(--text-secondary); }
+  nav a:hover { color: var(--text); }
+  nav a[aria-current] { color: var(--text); }
+  nav a[aria-current] span { background: linear-gradient(var(--mark), var(--mark)) 0 100% / 100% 4px no-repeat; padding-bottom: 4px; }
+  @media (max-width: 22.5rem) { nav { font-size: 0.9375rem; gap: 0.7rem; } }
+  @media (min-width: 48rem) {
+    .nav-in { grid-template-columns: 1fr auto auto; }
+    nav { grid-row: 1; grid-column: 2; gap: 2rem; }
+    .name { padding-block: 1rem; }
+  }
+</style>
 <script is:inline>
-  (function () {
-    const btn = document.getElementById('theme-toggle');
-    const icon = btn?.querySelector('i');
-    const sync = () => {
-      const dark = document.documentElement.getAttribute('data-theme') === 'dark';
-      if (icon) icon.className = dark ? 'ti ti-sun' : 'ti ti-moon';
-    };
-    sync();
-    btn?.addEventListener('click', () => {
-      const next =
-        document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-      document.documentElement.setAttribute('data-theme', next);
-      localStorage.setItem('theme', next);
-      sync();
-    });
-  })();
+  document.getElementById('theme-toggle')?.addEventListener('click', () => {
+    const r = document.documentElement;
+    const next = r.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    r.setAttribute('data-theme', next);
+    localStorage.setItem('theme', next);
+  });
 </script>

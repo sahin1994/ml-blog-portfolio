@@ -1,67 +1,196 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { SITE, SOCIALS } from '../consts';
+
+const path = [
+  { id: 'gear', from: 'From 2015', name: 'Engineering', how: 'Mechanical engineering, then engineering design' },
+  { id: 'curve', from: 'From 2022', name: 'Data science', how: 'ML models and budget tools for global brands' },
+  { id: 'board', from: 'From 2023', name: 'Teaching', how: 'Courses in Python, machine learning and generative AI' },
+  { id: 'agent', from: 'From 2026', name: 'AI engineering', how: 'LLM agents, text-to-SQL and knowledge graphs' },
+];
+const care = [
+  { id: 'learn', name: 'Always learning', how: 'I keep reading, building and trying new ideas.' },
+  { id: 'clear', name: 'Clear communication', how: 'I explain technical work in plain words.' },
+  { id: 'own', name: 'Ownership', how: 'I see a problem through, from first idea to finished work.' },
+  { id: 'detail', name: 'Attention to detail', how: 'I check the small things, because they add up.' },
+  { id: 'honest', name: 'Honesty', how: 'I say what works, what doesn\'t and what I\'m unsure about.' },
+  { id: 'team', name: 'Teamwork', how: 'I share what I know and learn from others.' },
+];
+const jobs = [
+  { when: '2026 to now', what: 'AI and Machine Learning Engineer', where: 'Fabrion', points: [
+    'LLM agents that answer questions and show their sources',
+    'Text-to-SQL with fine-tuned search, and knowledge graphs',
+    'Supply-chain simulations that rank recovery plans after an outage',
+  ] },
+  { when: '2023 to now', what: 'Data Science and AI Instructor', where: 'Independent', points: [
+    'Designed the courses and taught several cohorts',
+    'Guide learners through building their own RAG and LLM applications',
+  ] },
+  { when: '2022 to 2026', what: 'Data Scientist, then Assistant Manager', where: 'Publicis Media', points: [
+    'Bayesian ML models that measure what advertising contributes',
+    'Budget tools that use simulation to guide spending',
+    'Automated training and reporting, cutting delivery time by 15 to 20%',
+  ] },
+];
+const tools = [
+  { group: 'Agents and LLMs', list: ['LangGraph', 'LangChain', 'AWS Bedrock', 'RAG', 'Tool calling'] },
+  { group: 'Evaluation', list: ['RAGAS', 'DeepEval', 'LLM-as-judge'] },
+  { group: 'Machine learning', list: ['PyTorch', 'Hugging Face', 'LoRA', 'XGBoost', 'PyMC'] },
+  { group: 'Data', list: ['Python', 'SQL', 'PostgreSQL', 'dbt', 'Milvus', 'ArcadeDB'] },
+  { group: 'Deployment', list: ['FastAPI', 'Docker', 'vLLM', 'MLflow'] },
+];
+const edu = [
+  { when: '2023 to 2025', what: 'MSc, Data Science', where: 'Manipal Academy of Higher Education' },
+  { when: '2021 to 2022', what: 'PG Diploma, Data Science and Machine Learning', where: 'IIIT Bangalore' },
+  { when: '2022', what: 'MTech, Engineering Design', where: 'Amrita Vishwa Vidyapeetham' },
+  { when: '2015 to 2019', what: 'BE, Mechanical Engineering', where: 'Jorhat Engineering College' },
+];
+const teeth = Array.from({ length: 8 }, (_, i) => i * 45);
 ---
+<BaseLayout title="About" description="Sahin Ahmed is an AI engineer in Bangalore who builds LLM agents and tests whether they can be trusted.">
+  <div class="wrap">
+    <header class="head">
+      <h1 class="display">From mechanical engineering to AI engineering.</h1>
+      <p class="lead">I'm Sahin, an AI engineer in Bangalore. I take AI systems from raw data to a working application, and I test whether their answers can be trusted. I also teach, and write about what I learn.</p>
+    </header>
 
-<BaseLayout title="About">
-  <div class="mx-auto max-w-2xl px-6">
-    <section class="pt-12">
-      <div class="flex items-center gap-4">
-        <span
-          class="flex h-16 w-16 items-center justify-center rounded-full bg-accent text-xl font-medium text-white"
-          >SA</span
-        >
-        <div>
-          <h1 class="font-serif text-[1.875rem] font-medium">{SITE.name}</h1>
-          <p class="text-text-secondary">Data scientist & machine learning engineer</p>
-        </div>
-      </div>
+    <ol class="path" aria-label="My path so far">
+      {path.map((p, i) => (
+        <li style={`--i:${i}`} class={p.id}>
+          <span class="tile">
+            <svg viewBox="0 0 80 80" aria-hidden="true">
+              {p.id === 'gear' && <g class="spin">{teeth.map((a) => <path class="solid" transform={`rotate(${a} 40 40)`} d="M35 9h10l2 12H33z" />)}<circle class="solid" cx="40" cy="40" r="21" /><circle class="hole" cx="40" cy="40" r="9" /></g>}
+              {p.id === 'curve' && <g><path class="ln trace" pathLength="1" d="M9 63c15 0 17-45 31-45s16 45 31 45" /><path class="ln" d="M8 69h64" /><path class="ln thin" d="M40 18v51" /></g>}
+              {p.id === 'board' && <g><path class="ln" d="M11 14h58v38H11zM40 52v8M27 69l13-9 13 9" /><path class="ln trace" pathLength="1" d="m21 42 11-11 8 6 18-14" /></g>}
+              {p.id === 'agent' && <g><path class="ln" d="M40 40 18 20M40 40l24-17M40 40 20 62M40 40l22 20" /><circle class="nd" cx="18" cy="20" r="7" /><circle class="nd" cx="64" cy="23" r="7" /><circle class="nd" cx="20" cy="62" r="7" /><circle class="nd" cx="62" cy="60" r="7" /><circle class="solid" cx="40" cy="40" r="12" /></g>}
+            </svg>
+          </span>
+          <div><p class="from">{p.from}</p><p class="stage">{p.name}</p><p class="how">{p.how}</p></div>
+        </li>
+      ))}
+    </ol>
 
-      <div class="prose mt-8">
-        <p>
-          Hi — I'm Sahin. I build machine learning systems and write about how they work
-          underneath the abstractions. This site is where I keep my tutorials, deep-dives, and
-          the projects I'm proud of.
-        </p>
-        <p>
-          I care about the parts that don't fit in a tweet: the numerics that make a model
-          stable, the validation traps that make offline scores lie, and the engineering that
-          takes a notebook to production. My writing tries to show the working, not just the
-          result.
-        </p>
+    <section class="section">
+      <header><h2>What I care about</h2></header>
+      <ul class="care">
+        {care.map((c, i) => (
+          <li style={`--i:${i}`}>
+            <svg viewBox="0 0 72 72" aria-hidden="true">
+              {c.id === 'learn' && <g><path class="hi late" d="M12 46h12v14H12zM30 32h12v28H30zM48 18h12v42H48z" /><path class="ic" d="M12 46h12v14H12zM30 32h12v28H30zM48 18h12v42H48zM6 60h60" /><path class="ic" d="M10 30 34 10M24 9h11v11" /></g>}
+              {c.id === 'clear' && <g><path class="hi late" d="M8 10h56v38H34L20 61V48H8z" /><path class="ic" d="M8 10h56v38H34L20 61V48H8zM19 23h34M19 35h22" /></g>}
+              {c.id === 'own' && <g><path class="hi late" d="M40 10h22l-6 9 6 9H40z" /><path class="ic" d="M40 62V10h22l-6 9 6 9H40" /><path class="ic" d="M8 62h50" /><path class="ic" stroke-dasharray="1 9" d="M10 52c4-12 14-14 22-18" /></g>}
+              {c.id === 'detail' && <g><circle class="hi late" cx="31" cy="31" r="20" /><circle class="ic" cx="31" cy="31" r="20" /><path class="ic" d="m46 46 16 16M22 31l7 7 12-13" /></g>}
+              {c.id === 'honest' && <g><path class="hi late" d="M36 7 60 16v18c0 15-10 25-24 31C22 59 12 49 12 34V16z" /><path class="ic" d="M36 7 60 16v18c0 15-10 25-24 31C22 59 12 49 12 34V16zM25 35l8 8 15-16" /></g>}
+              {c.id === 'team' && <g><path class="hi late" d="M22 62V52c0-8 6-13 14-13s14 5 14 13v10z" /><circle class="hi late" cx="36" cy="25" r="9" /><path class="ic" d="M22 62V52c0-8 6-13 14-13s14 5 14 13v10zM12 60H6v-7c0-6 4-10 10-10M60 60h6v-7c0-6-4-10-10-10" /><circle class="ic" cx="36" cy="25" r="9" /><path class="ic" d="M17 34a6 6 0 1 1 3-11M55 34a6 6 0 1 0-3-11" /></g>}
+            </svg>
+            <h3>{c.name}</h3><p>{c.how}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
 
-        <h2>What I work on</h2>
-        <ul>
-          <li>Deep learning and NLP — transformers, embeddings, retrieval</li>
-          <li>Classical ML on tabular data — the unglamorous 80% of real work</li>
-          <li>MLOps — shipping, monitoring, and rolling back models safely</li>
-        </ul>
-      </div>
+    <section class="section">
+      <header><h2>Experience</h2></header>
+      <ol class="jobs">
+        {jobs.map((j) => (
+          <li class={j.when.endsWith('now') ? 'now' : ''}>
+            <p class="when">{j.when}</p>
+            <div><h3>{j.what}</h3><p class="where">{j.where}</p><ul>{j.points.map((p) => <li>{p}</li>)}</ul></div>
+          </li>
+        ))}
+      </ol>
+    </section>
 
-      <div id="contact" class="mt-10 rounded-xl border border-border bg-surface-1 p-5">
-        <h2 class="font-serif text-xl font-medium">Get in touch</h2>
-        <p class="mt-1 text-sm text-text-secondary">
-          Questions, collaborations, or just to say hello — email is best.
-        </p>
-        <div class="mt-4 flex flex-wrap items-center gap-2.5">
-          <a
-            href={`mailto:${SITE.email}`}
-            class="inline-flex items-center gap-1.5 rounded-lg bg-accent px-3.5 py-2 text-sm text-white hover:opacity-90"
-          >
-            <i class="ti ti-mail" aria-hidden="true"></i> {SITE.email}
-          </a>
-          {
-            SOCIALS.filter((s) => s.label !== 'RSS').map((s) => (
-              <a
-                href={s.href}
-                class="inline-flex items-center gap-1.5 rounded-lg border border-border px-3.5 py-2 text-sm hover:bg-surface"
-              >
-                <i class={`ti ${s.icon}`} aria-hidden="true" /> {s.label}
-              </a>
-            ))
-          }
-        </div>
-      </div>
+    <section class="section">
+      <header><h2>Tools I use</h2></header>
+      <dl class="tools">{tools.map((t) => <div><dt>{t.group}</dt><dd>{t.list.map((x) => <span>{x}</span>)}</dd></div>)}</dl>
+    </section>
+
+    <section class="section">
+      <header><h2>Education</h2></header>
+      <ul class="edu">{edu.map((e) => <li><p class="when">{e.when}</p><h3>{e.what}</h3><p class="where">{e.where}</p></li>)}</ul>
+    </section>
+
+    <section class="contact" id="contact">
+      <h2>Want to talk about agents, evaluation or teaching?</h2>
+      <p><a class="mail" href={`mailto:${SITE.email}`}>{SITE.email}</a></p>
+      <p class="social">{SOCIALS.slice(0, 3).map((s) => <a href={s.href}>{s.label}</a>)}</p>
     </section>
   </div>
 </BaseLayout>
+<style>
+  .head { padding-block: 3rem 2.75rem; }
+  .head h1 { max-width: 15em; } .head .lead { margin-top: 1.5rem; max-width: 38em; }
+
+  /* Path: a line joins the four stages, down on phones and across on wide screens */
+  .path { display: grid; background: var(--surface-1); padding: 1.5rem 1.25rem; }
+  .path > li { position: relative; display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); gap: 1.125rem; align-items: start; padding-bottom: 1.75rem; }
+  .path > li:last-child { padding-bottom: 0; }
+  .path > li:not(:last-child)::before { content: ''; position: absolute; left: calc(2.25rem - 1px); top: 0; bottom: 0; width: 3px; background: var(--text); transform-origin: top; animation: down 380ms ease-out calc(var(--i) * 380ms + 300ms) both; }
+  .tile { position: relative; display: block; width: 4.5rem; padding: 0.5rem; background: var(--bg); border: 2px solid var(--text); animation: pop 320ms cubic-bezier(.2,.8,.3,1) calc(var(--i) * 380ms) both; }
+  .agent .tile { background: var(--mark); --text: var(--on-mark); --bg: var(--mark); border-color: var(--edge); }
+  .path { --edge: var(--text); }
+  .path svg { display: block; width: 100%; }
+  .solid { fill: var(--text); } .hole { fill: var(--bg); } .nd { fill: var(--bg); stroke: var(--text); stroke-width: 4; }
+  .ln { fill: none; stroke: var(--text); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; } .thin { stroke-width: 2.5; stroke-dasharray: 5 6; }
+  .from { font-size: 0.9375rem; color: var(--text-muted); } .stage { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.018em; line-height: 1.25; }
+  .path .how { margin-top: 0.25rem; font-size: 1rem; line-height: 1.45; color: var(--text-secondary); }
+  .spin { transform-origin: 40px 40px; animation: spin 1.8s cubic-bezier(.2,.7,.2,1) both; }
+  .trace { stroke-dasharray: 1; animation: trace 900ms ease-out calc(var(--i) * 380ms + 250ms) both; }
+  @keyframes pop { from { opacity: 0; transform: scale(.7); } }
+  @keyframes down { from { transform: scaleY(0); } }
+  @keyframes across { from { transform: scaleX(0); } }
+  @keyframes spin { from { transform: rotate(-180deg); } }
+  @keyframes trace { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  @media (min-width: 52rem) {
+    .path { grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 2.5rem; }
+    .path > li { display: block; padding: 0 1.5rem 0 0; }
+    .path > li:not(:last-child)::before { left: 0; right: 0; top: calc(3.25rem - 1px); bottom: auto; width: auto; height: 3px; transform-origin: left; animation-name: across; }
+    .tile { width: 6.5rem; padding: 0.75rem; margin-bottom: 1.25rem; }
+  }
+  .path + .section { border-top: 0; }
+
+  .section h3 { font-size: 1.1875rem; font-weight: 700; letter-spacing: -0.014em; line-height: 1.3; }
+  .when { font-size: 0.9375rem; color: var(--text-muted); font-variant-numeric: tabular-nums; } .where { color: var(--text-secondary); }
+
+  .care { display: grid; gap: 1.75rem 2.5rem; }
+  .care li { display: grid; grid-template-columns: 3.5rem minmax(0, 1fr); column-gap: 1.125rem; align-items: start; }
+  .care svg { display: block; width: 3.5rem; grid-row: span 2; }
+  .care p { margin-top: 0.2rem; color: var(--text-secondary); line-height: 1.5; }
+  .ic { fill: none; stroke: var(--text); stroke-width: 3.25; stroke-linecap: round; stroke-linejoin: round; }
+  .hi { fill: var(--mark); transform: translate(4px, 4px); }
+  :global([data-theme='dark']) .hi { fill: color-mix(in srgb, var(--mark) 45%, var(--bg)); }
+  .late { transition: opacity 350ms ease-out calc(var(--i) * 110ms), transform 350ms ease-out calc(var(--i) * 110ms); } .care.wait .late { opacity: 0; transform: none; }
+  @media (min-width: 40rem) { .care { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.25rem 2.5rem; } }
+  @media (min-width: 60rem) { .care { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.75rem 2.5rem; } .care li { display: block; } .care svg { width: 4rem; margin-bottom: 0.9rem; } }
+
+  .jobs > li { position: relative; display: grid; gap: 0.35rem; padding: 0 0 2rem 1.75rem; }
+  .jobs > li:last-child { padding-bottom: 0; }
+  .jobs > li::before { content: ''; position: absolute; left: 0; top: 0.3rem; width: 0.875rem; height: 0.875rem; background: var(--bg); border: 2px solid var(--text); z-index: 1; }
+  .jobs > .now::before { background: var(--mark); }
+  .jobs > li:not(:last-child)::after { content: ''; position: absolute; left: calc(0.4375rem - 1px); top: 0.5rem; bottom: -0.3rem; width: 2px; background: var(--text); }
+  .jobs ul { margin-top: 0.6rem; display: grid; gap: 0.35rem; list-style: square; padding-left: 1.1rem; color: var(--text-secondary); } .jobs ul li::marker { color: var(--control); }
+  @media (min-width: 40rem) { .jobs > li { grid-template-columns: 8rem minmax(0, 1fr); } }
+
+  .tools > div { display: grid; gap: 0.5rem; padding-block: 0.9rem; border-bottom: 1px solid var(--border); }
+  .tools > div:first-child { padding-top: 0; } .tools > div:last-child { border-bottom: 0; padding-bottom: 0; }
+  dt { font-weight: 650; } dd { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; color: var(--text-secondary); }
+  @media (min-width: 40rem) { .tools > div { grid-template-columns: 10rem minmax(0, 1fr); } }
+
+  .edu { display: grid; gap: 1.75rem 2.5rem; } @media (min-width: 40rem) { .edu { grid-template-columns: 1fr 1fr; } }
+
+  .contact { margin-block: 1rem 3.5rem; padding: 2rem 1.25rem; background: var(--mark); color: var(--on-mark); }
+  .contact h2 { font-size: clamp(1.625rem, 1.2rem + 1.6vw, 2.25rem); font-weight: 750; letter-spacing: -0.026em; line-height: 1.15; max-width: 18em; }
+  .mail { display: inline-block; margin-top: 1.25rem; font-size: clamp(1.125rem, 1rem + 0.6vw, 1.375rem); font-weight: 650; }
+  .contact a { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; } .contact a:hover { text-decoration-thickness: 4px; } .contact a:focus-visible { outline-color: var(--on-mark); }
+  .social { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; margin-top: 0.75rem; font-weight: 600; } .social a { padding-block: 0.4rem; }
+  @media (min-width: 52rem) { .contact { padding: 3rem 2.5rem; } }
+</style>
+<script>
+  // Fill in the small pictures when they scroll into view.
+  const care = document.querySelector('.care');
+  if (care && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    care.classList.add('wait');
+    new IntersectionObserver(([e], io) => { if (e.isIntersecting) { care.classList.remove('wait'); io.disconnect(); } }, { threshold: 0.25 }).observe(care);
+  }
+</script>

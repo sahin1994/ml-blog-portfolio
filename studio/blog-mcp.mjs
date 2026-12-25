@@ -22,7 +22,25 @@ const POSTS_DIR = join(__dirname, '..', 'src', 'content', 'posts');
 const PROJECTS_DIR = join(__dirname, '..', 'src', 'content', 'projects');
 
 const CATEGORIES = ['tutorial', 'deep-dive', 'guide', 'note'];
-const COLORS = ['accent', 'pro', 'warning', 'success'];
+const DIAGRAMS = ['graph', 'sql', 'browser', 'budget', 'react', 'rag', 'net', 'site'];
+
+// Project fields shared by create_project and update_project. Keep these in
+// step with the projects schema in src/content.config.ts.
+const PROJECT_FIELDS = {
+  personal: z.boolean().optional().describe('true shows it on the Projects page, false on the Work page.'),
+  area: z.string().optional().describe('The field it belongs to, e.g. "Document search".'),
+  order: z.number().optional().describe('Position in the list; lower comes first.'),
+  diagram: z.enum(DIAGRAMS).optional().describe('Animated diagram to show. Each one has four steps.'),
+  steps: z.array(z.string()).optional().describe('One short point per diagram step (four with a diagram).'),
+  stats: z.array(z.object({ value: z.string(), label: z.string() })).optional().describe('Results. Only real, measured numbers.'),
+  tech: z.array(z.string()).optional(),
+  repo: z.string().url().optional().describe('Public code link.'),
+  demo: z.string().url().optional(),
+  featured: z.boolean().optional(),
+};
+
+// YAML cannot store undefined, so leave out fields that were not given.
+const given = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined));
 
 const HOUSE_STYLE = `House style for this blog:
 - Clear, direct, no hype. Show the working, not just the result.
@@ -265,25 +283,20 @@ server.registerTool(
   'create_project',
   {
     title: 'Create project',
-    description: 'Create a portfolio project case study. YOU write the body; this manages frontmatter. Defaults to draft.',
+    description: 'Create a portfolio project. Keep the description to one or two plain sentences. Defaults to draft.',
     inputSchema: {
       title: z.string(),
       description: z.string(),
-      color: z.enum(COLORS).default('accent').describe('Accent color: ' + COLORS.join(', ')),
-      icon: z.string().default('ti-code').describe('A Tabler icon name, e.g. ti-timeline.'),
-      tech: z.array(z.string()).default([]),
-      repo: z.string().url().optional(),
-      demo: z.string().url().optional(),
-      body: z.string().describe('Case-study body in Markdown/MDX, no frontmatter.'),
+      ...PROJECT_FIELDS,
+      body: z.string().default('').describe('Optional longer write-up in Markdown, no frontmatter. Work projects with one get their own page.'),
       draft: z.boolean().default(true),
-      featured: z.boolean().default(false),
     },
   },
   async ({ title, body, ...fields }) => {
     const slug = slugify(title);
     if (await findEntry(PROJECTS_DIR, slug)) return fail(`Project "${slug}" already exists.`);
     const cleaned = body.replace(/^---\n[\s\S]*?\n---\n+/, '').trim();
-    const file = matter.stringify(cleaned + '\n', { title, pubDate: today(), ...fields });
+    const file = matter.stringify(cleaned + '\n', { title, pubDate: today(), ...given(fields) });
     await writeFile(join(PROJECTS_DIR, slug + '.md'), file);
     return ok(`Created src/content/projects/${slug}.md (draft: ${fields.draft}).`);
   },
@@ -362,13 +375,8 @@ server.registerTool(
       slug: z.string(),
       title: z.string().optional(),
       description: z.string().optional(),
-      color: z.enum(COLORS).optional(),
-      icon: z.string().optional(),
-      tech: z.array(z.string()).optional(),
-      repo: z.string().url().optional(),
-      demo: z.string().url().optional(),
-      body: z.string().optional().describe('Replacement body (Markdown/MDX, no frontmatter).'),
-      featured: z.boolean().optional(),
+      ...PROJECT_FIELDS,
+      body: z.string().optional().describe('Replacement body (Markdown, no frontmatter).'),
     },
   },
   async ({ slug, body, ...fields }) => {

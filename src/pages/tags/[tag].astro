@@ -1,36 +1,20 @@
 ---
-import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import PostRow from '../../components/PostRow.astro';
-import { sortByDate, published } from '../../utils';
-
+import WritingRow from '../../components/WritingRow.astro';
+import { allWriting } from '../../utils';
 export async function getStaticPaths() {
-  const posts = published(await getCollection('posts'));
-  const tags = [...new Set(posts.flatMap((p) => p.data.tags))];
-  return tags.map((tag) => ({
-    params: { tag },
-    props: { tag, posts: sortByDate(posts.filter((p) => p.data.tags.includes(tag))) },
-  }));
+  const all = await allWriting();
+  return [...new Set(all.flatMap((i) => i.topics))].map((tag) => ({ params: { tag }, props: { tag, items: all.filter((i) => i.topics.includes(tag)) } }));
 }
-
-const { tag, posts } = Astro.props;
+const { tag, items } = Astro.props;
 ---
-
-<BaseLayout title={`#${tag}`}>
-  <div class="mx-auto max-w-3xl px-6">
-    <section class="pt-12 pb-4">
-      <a href="/writing" class="inline-flex items-center gap-1.5 text-sm text-text-secondary hover:text-text">
-        <i class="ti ti-arrow-left" aria-hidden="true"></i> all writing
-      </a>
-      <h1 class="mt-4 font-serif text-[1.875rem] font-medium">
-        <span class="text-text-muted">#</span>{tag}
-      </h1>
-      <p class="mt-2 text-text-secondary">
-        {posts.length} {posts.length === 1 ? 'post' : 'posts'} tagged {tag}.
-      </p>
-    </section>
-    <section class="pb-4">
-      {posts.map((post) => <PostRow post={post} />)}
-    </section>
+<BaseLayout title={`Writing about ${tag}`}>
+  <div class="wrap">
+    <header class="head"><h1 class="title">Writing about {tag}</h1><p class="lead"><a class="link" href="/writing">All writing</a></p></header>
+    <div class="list">{items.map((item) => <WritingRow item={item} />)}</div>
   </div>
 </BaseLayout>
+<style>
+  .head { padding-block: 3rem 2rem; } .lead { margin-top: 1rem; }
+  .list { border-top: 1px solid var(--border); padding-top: 1.5rem; max-width: 50rem; }
+</style>

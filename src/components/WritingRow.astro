@@ -1,0 +1,11 @@
+---
+import type { Writing } from '../utils';
+import { formatDate } from '../utils';
+const { item } = Astro.props as { item: Writing };
+const ext = item.href.startsWith('http');
+---
+<a href={item.href} class="row" data-topics={item.topics.join(' ')}>
+  <span class="row-title">{item.title}</span>
+  {item.description && <p class="row-desc">{item.description}</p>}
+  <p class="row-meta">{formatDate(item.date)}, {ext ? 'on Medium' : `${item.minutes} min read`}</p>
+</a>

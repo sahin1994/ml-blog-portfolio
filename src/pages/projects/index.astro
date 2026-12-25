@@ -1,35 +1,23 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import ProjectCard from '../../components/ProjectCard.astro';
+import WorkItem from '../../components/WorkItem.astro';
 import { published } from '../../utils';
-
-const projects = published(await getCollection('projects')).sort(
-  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
-);
+import { SOCIALS } from '../../consts';
+const all = published(await getCollection('projects')).filter((p) => p.data.personal).sort((a, b) => a.data.order - b.data.order);
+const github = SOCIALS.find((s) => s.label === 'GitHub')!;
 ---
-
-<BaseLayout title="Projects">
-  <div class="mx-auto max-w-3xl px-6">
-    <section class="pt-12 pb-6">
-      <h1 class="font-serif text-[1.875rem] font-medium">Projects</h1>
-      <p class="mt-2 max-w-[56ch] leading-relaxed text-text-secondary">
-        {projects.length > 0 ? (
-          <>
-            Things I've built — libraries, apps, and experiments across machine learning and data
-            science. Each links to its code and a write-up.
-          </>
-        ) : (
-          <>
-            Project write-ups will appear here. For now, my code is on{' '}
-            <a href="https://github.com/sahin1994" class="text-accent-text">GitHub</a>.
-          </>
-        )}
-      </p>
-    </section>
-
-    <section class="grid gap-3 pb-4 sm:grid-cols-2">
-      {projects.map((project) => <ProjectCard project={project} />)}
-    </section>
+<BaseLayout title="Projects" description="Personal projects by Sahin Ahmed: AI agents, document search, deep learning and more, with code on GitHub.">
+  <div class="wrap">
+    <header class="head">
+      <h1 class="title">Projects</h1>
+      <p class="lead">Things I build in my own time, to learn and to share. Select one to see how it works.</p>
+      <p class="all"><a class="link" href={github.href}>See my GitHub</a></p>
+    </header>
+    <div class="list">{all.map((project) => <WorkItem project={project} />)}</div>
   </div>
 </BaseLayout>
+<style>
+  .head { padding-block: 3rem 2.5rem; } .lead { margin-top: 1rem; max-width: 38em; } .all { margin-top: 1.25rem; }
+  .list { border-top: 1px solid var(--border); }
+</style>

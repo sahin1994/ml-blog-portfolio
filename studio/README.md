@@ -57,7 +57,7 @@ Two ways to edit them:
 - **In the studio** — click the **⚙ gear** in the top bar. Edit the style guide, model, default category, and quick-action buttons, then Save.
 - **In your editor** — edit the files directly; they're plain Markdown and JSON.
 
-(Categories and colors themselves are validated at build time, so they live in
+(Categories themselves are validated at build time, so they live in
 `src/content.config.ts` — change them there if you add a new category.)
 
 ---
@@ -88,13 +88,13 @@ connected via the Claude Agent SDK) can be layered on later.
 | `validate_build` | Run the production build to confirm content compiles — Claude self-checks after edits |
 | `list_projects` | List portfolio projects |
 | `read_project` | Read a project's frontmatter + body |
-| `create_project` | Create a project case study |
+| `create_project` | Create a project |
 | `update_project` | Change fields and/or body of a project |
 | `set_project_draft` | Publish or unpublish a project |
 
 Every create/update defaults to `draft: true`, so nothing publishes until you
 review it. Categories (`tutorial`, `deep-dive`, `guide`, `note`) and project
-colors are validated — an invalid value is rejected, not silently written.
+diagrams are validated — an invalid value is rejected, not silently written.
 
 ## Use it in Claude Code
 

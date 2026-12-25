@@ -1,3 +1,5 @@
+import { getCollection } from 'astro:content';
+import { MEDIUM } from './data/medium';
 import readingTime from 'reading-time';
 
 export function formatDate(date: Date): string {
@@ -5,11 +7,8 @@ export function formatDate(date: Date): string {
     year: 'numeric',
     month: 'short',
     day: 'numeric',
+    timeZone: 'UTC',
   });
-}
-
-export function shortDate(date: Date): string {
-  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 }
 
 export function readMinutes(body: string | undefined): number {
@@ -29,4 +28,18 @@ export const showDrafts = import.meta.env.DEV;
 
 export function published<T extends { data: { draft?: boolean } }>(items: T[]): T[] {
   return showDrafts ? items : items.filter((i) => !i.data.draft);
+}
+
+export interface Writing {
+  title: string; href: string; date: Date; topics: string[]; description?: string; minutes?: number;
+}
+
+// Posts on this site and articles on Medium, in one list, newest first.
+export async function allWriting(): Promise<Writing[]> {
+  const posts = published(await getCollection('posts')).map((p) => ({
+    title: p.data.title, href: `/writing/${p.id}`, date: p.data.pubDate,
+    description: p.data.description, topics: p.data.tags, minutes: readMinutes(p.body),
+  }));
+  const medium = MEDIUM.map((m) => ({ ...m, date: new Date(m.date) }));
+  return [...posts, ...medium].sort((a, b) => b.date.valueOf() - a.date.valueOf());
 }

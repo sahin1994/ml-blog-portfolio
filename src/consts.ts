@@ -1,28 +1,22 @@
 export const SITE = {
   name: 'Sahin Ahmed',
-  title: 'Sahin Ahmed — machine learning & data science',
+  title: 'Sahin Ahmed, AI engineer',
   description:
-    'Tutorials, deep-dives, and projects on machine learning, data science, and the engineering underneath.',
+    'Sahin Ahmed builds LLM agents, text-to-SQL systems and knowledge graphs, and writes about whether their answers can be trusted.',
   email: 'sahin.samia@gmail.com',
 };
 
 export const NAV = [
-  { label: 'writing', href: '/writing' },
-  { label: 'projects', href: '/projects' },
-  { label: 'about', href: '/about' },
+  { label: 'Work', href: '/work' },
+  { label: 'Projects', href: '/projects' },
+  { label: 'Writing', href: '/writing' },
+  { label: 'Notes', href: '/notes' },
+  { label: 'About', href: '/about' },
 ];
 
 export const SOCIALS = [
-  { label: 'GitHub', href: 'https://github.com/sahin1994', icon: 'ti-brand-github' },
-  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/sahin-ahmed-469354170', icon: 'ti-brand-linkedin' },
-  { label: 'RSS', href: '/rss.xml', icon: 'ti-rss' },
+  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/sahin-ahmed-469354170' },
+  { label: 'GitHub', href: 'https://github.com/sahin1994' },
+  { label: 'Medium', href: 'https://medium.com/@sahin.samia' },
+  { label: 'RSS', href: '/rss.xml' },
 ];
-
-// Category → color role. Keep this small; group new categories rather than
-// minting new colors.
-export const CATEGORY_COLOR: Record<string, 'pro' | 'warning' | 'accent' | 'success'> = {
-  tutorial: 'pro',
-  'deep-dive': 'warning',
-  guide: 'accent',
-  note: 'success',
-};

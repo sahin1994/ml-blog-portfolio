@@ -1,0 +1,172 @@
+---
+// Four-step diagrams for the work list. Elements with data-s appear at that step,
+// and data-until hides them again. The page is built showing the last step, so
+// it still makes sense without JavaScript; WorkItem.astro plays the steps.
+const { kind } = Astro.props as { kind: 'graph' | 'sql' | 'browser' | 'budget' | 'react' | 'rag' | 'net' | 'site' };
+const products = [[40, 62, 'A'], [40, 128, 'B']] as const;
+const others = [[125, 45], [125, 95], [125, 145], [212, 62], [212, 128], [300, 45], [300, 95], [300, 145]];
+const edges = ['40 62 125 45', '40 62 125 95', '40 128 125 95', '40 128 125 145', '125 45 212 62', '125 95 212 62', '125 145 212 128', '212 62 300 45', '212 62 300 95', '212 128 300 95', '212 128 300 145'];
+const tables = Array.from({ length: 12 }, (_, i) => ({ x: 10 + (i % 6) * 56, y: 58 + Math.floor(i / 6) * 38, hit: [1, 3, 6, 8, 11].includes(i) }));
+const bars = [{ x: 45, h: 104, r: 14 }, { x: 140, h: 58, r: 26 }, { x: 235, h: 80, r: 9 }];
+const dots = [[62, 196], [98, 168], [208, 160], [246, 172], [298, 212], [142, 210]];
+const near = [2, 3];
+const chunks = dots.map((_, i) => ({ x: 130 + (i % 3) * 70, y: 8 + Math.floor(i / 3) * 54, hit: near.includes(i), delay: `--d:${200 + i * 90}ms` }));
+const rows = [[70, 137, 203, 270], [50, 110, 170, 230, 290], [50, 130, 210, 290]];
+const wires = [0, 1].flatMap((r) => rows[r].flatMap((a) => rows[r + 1].map((b) => ({ d: `M${a} ${118 + r * 52}L${b} ${170 + r * 52}`, delay: `--d:${r * 450}ms` }))));
+const runs = [22, 34, 41, 49, 56, 63, 70];
+---
+<svg class="dg" viewBox="9 0 322 300" aria-hidden="true">
+  {kind === 'graph' && <g>
+    <g class="lab"><text x="40" y="20">Products</text><text x="125" y="20">Parts</text><text x="212" y="20">Suppliers</text><text x="300" y="20">Materials</text></g>
+    {edges.map((e, i) => <path class="line draw" data-s="1" style={`--d:${i * 50}ms`} pathLength="1" d={`M${e}`} />)}
+    <g data-s="2">
+      <path class="hot-under draw" pathLength="1" d="M300 145 212 128 125 145 40 128" /><path class="hot draw" pathLength="1" d="M300 145 212 128 125 145 40 128" />
+    </g>
+    {others.map(([x, y]) => <circle class="node" cx={x} cy={y} r="8" />)}
+    {products.map(([x, y]) => <circle class="node" cx={x} cy={y} r="13" />)}
+    <g data-s="2">{[[300, 145], [212, 128], [125, 145]].map(([x, y], i) => <circle class="fill pop" style={`--d:${i * 220}ms`} cx={x} cy={y} r="8" />)}<circle class="fill pop" style="--d:660ms" cx="40" cy="128" r="13" /></g>
+    {products.map(([x, y, n]) => <text class={n === 'B' ? 'mid flip' : 'mid'} x={x} y={y + 4.500}>{n}</text>)}
+    <g data-s="2" class="rise"><rect class="box" x="10" y="176" width="256" height="30" /><text x="22" y="195.500">What if this material runs out?</text></g>
+    <g data-s="2" class="rise" style="--d:700ms"><rect class="box" x="46" y="214" width="284" height="38" /></g>
+    <g data-s="3"><rect class="hl wipe" x="56" y="221" width="102" height="24" /><rect class="hl wipe" style="--d:350ms" x="222" y="221" width="98" height="24" /><path class="tick on" d="m63 233 4 4 7-8M229 233l4 4 7-8" /></g>
+    <g data-s="2" class="rise" style="--d:700ms"><text class="flip3" x="82" y="237.500">Supplier 2</text><text x="170" y="237.500">affects</text><text class="flip3" x="248" y="237.500">1 product</text></g>
+    <g data-s="4" class="rise"><text class="muted" x="46" y="280">Sources</text><rect class="box" x="106" y="264" width="80" height="24" /><rect class="box" x="194" y="264" width="80" height="24" /><text class="mid small" x="146" y="280">Record 1</text><text class="mid small" x="234" y="280">Record 2</text></g>
+  </g>}
+
+  {kind === 'sql' && <g>
+    <g data-s="1" class="rise"><rect class="box" x="10" y="8" width="236" height="32" /><text x="22" y="28.500">What sold best last month?</text></g>
+    {tables.map((t) => <g class="table"><rect class="node" x={t.x} y={t.y} width="40" height="28" /><path class="line" d={`M${t.x} ${t.y + 9}h40M${t.x + 14} ${t.y}v28`} /></g>)}
+    {tables.filter((t) => t.hit).map((t, i) => <g data-s="2" class="pop" style={`--d:${i * 130}ms`}><rect class="fill" x={t.x} y={t.y} width="40" height="28" /><path class="line onmark" d={`M${t.x} ${t.y + 9}h40M${t.x + 14} ${t.y}v28`} /></g>)}
+    <g data-s="3"><rect class="box" x="10" y="140" width="320" height="72" /><g class="code"><text class="type" x="22" y="161">SELECT product, SUM(amount)</text><text class="type" style="--d:350ms" x="22" y="180">FROM orders</text><text class="type" style="--d:600ms" x="22" y="199">GROUP BY product</text></g></g>
+    <g data-s="4" class="rise">
+      <text class="small" x="10" y="238">Our result</text><text class="small" x="200" y="238">Reference</text>
+      <rect class="box" x="10" y="246" width="130" height="46" /><rect class="box" x="200" y="246" width="130" height="46" />
+      <path class="line" d="M10 261.500h130M10 277h130M75 246v46M200 261.500h130M200 277h130M265 246v46" />
+    </g>
+    <g data-s="4" class="pop" style="--d:450ms"><circle class="fill" cx="170" cy="269" r="17" /><path class="tick on" d="m162 269 6 6 11-12" /></g>
+  </g>}
+
+  {kind === 'browser' && <g>
+    <rect class="box" x="10" y="8" width="320" height="166" /><path class="line" d="M10 32h320" /><g class="dots"><circle cx="24" cy="20" r="3.500" /><circle cx="36" cy="20" r="3.500" /><circle cx="48" cy="20" r="3.500" /></g>
+    <rect class="node" x="30" y="48" width="180" height="26" /><rect class="node" x="30" y="84" width="180" height="26" />
+    <path class="line fat draw" data-s="2" pathLength="1" style="--d:200ms" d="M40 61h86" /><path class="line fat draw" data-s="2" pathLength="1" style="--d:800ms" d="M40 97h118" />
+    <g data-s="3" class="rise"><rect class="ghost" x="30" y="126" width="84" height="30" /></g>
+    <g class="submit"><rect class="node" x="30" y="126" width="84" height="30" /><rect class="fill" data-s="4" x="30" y="126" width="84" height="30" /><text class="mid flip4" x="72" y="145.500">Submit</text></g>
+    <g class="cursor"><path d="M0 0v17l4.500-4 3 7 3.500-1.500-3-6.500h6z" /></g>
+    {['Name', 'Email', 'Submit'].map((t, i) => <g data-s="1" class="rise" style={`--d:${i * 180}ms`}><rect class="box" x={10 + i * 110} y="190" width="100" height="34" /><text x={22 + i * 110} y="211.500">{t}</text></g>)}
+    <path class="tick pop" data-s="2" style="--d:500ms" d="m88 207 5 5 9-10" /><path class="tick pop" data-s="2" style="--d:1000ms" d="m198 207 5 5 9-10" />
+    <path class="tick pop off" data-s="2" data-until="3" style="--d:1500ms" d="m308 207 5 5 9-10" /><path class="tick pop off" data-s="3" data-until="4" d="m309 202 10 10m0-10-10 10" />
+    <path class="line draw" data-s="4" pathLength="1" d="M280 250V226" /><g data-s="4" class="rise"><rect class="fill" x="230" y="250" width="100" height="36" /><text class="mid ink" x="280" y="272.500">LLM repair</text></g>
+    <path class="tick pop" data-s="4" style="--d:600ms" d="m308 207 5 5 9-10" />
+    <text x="10" y="272.500">LLM calls:</text><text class="big off" data-s="1" data-until="4" x="84" y="274">0</text><text class="big" data-s="4" x="84" y="274">1</text>
+  </g>}
+
+  {kind === 'budget' && <g>
+    <text class="muted small" x="10" y="16">Contribution</text>
+    {bars.map((b, i) => <g><rect class="bar grow" data-s="1" style={`--d:${i * 140}ms`} x={b.x} y={148 - b.h} width="60" height={b.h} /><text class="mid small" x={b.x + 30} y="166">Channel {'ABC'[i]}</text>
+      <g data-s="2" class="pop" style={`--d:${i * 140}ms`}><rect class="fill" x={b.x + 20} y={148 - b.h - b.r} width="20" height={b.r * 2} /></g></g>)}
+    <path class="line strong" d="M10 148h320" />
+    <text class="muted small" x="10" y="196">Simulated budget plans</text>
+    {runs.map((h, i) => <path class="line draw" data-s="3" pathLength="1" style={`--d:${i * 90}ms`} d={`M12 286C90 ${286 - h * 0.900} 170 ${286 - h} 250 ${286 - h * 1.050}`} />)}
+    <path class="line strong" d="M10 288h320" />
+    <g data-s="4"><path class="hot-under draw" pathLength="1" d="M12 286C90 223 170 216 250 212.500" /><path class="hot draw" pathLength="1" d="M12 286C90 223 170 216 250 212.500" /></g>
+    <g data-s="4" class="pop" style="--d:500ms"><circle class="fill" cx="250" cy="212.500" r="7" /><text x="264" y="217">Best plan</text></g>
+  </g>}
+
+  {kind === 'react' && <g>
+    <g data-s="1" class="rise"><rect class="box" x="10" y="8" width="320" height="32" /><text x="22" y="28.500">Square root of Alan Turing's birth year?</text></g>
+    <path class="line strong draw" data-s="1" pathLength="1" d="M170 40v26" />
+    <path class="line strong draw" data-s="2" pathLength="1" d="M225 86c34 2 45 28 45 60" /><path class="line strong" data-s="2" style="--d:600ms" d="m263 139 7 9 7-9" />
+    <path class="line strong draw" data-s="3" pathLength="1" d="M210 175h-76" /><path class="line strong" data-s="3" style="--d:600ms" d="m142 168-9 7 9 7" />
+    <path class="line strong draw" data-s="4" pathLength="1" d="M70 150c0-34 10-62 42-64" /><path class="line strong" data-s="4" style="--d:600ms" d="m105 79 9 7-9 7" />
+    <rect class="node" x="115" y="66" width="110" height="40" /><text class="mid" x="170" y="91">Think</text>
+    <rect class="node" x="210" y="150" width="120" height="50" /><text class="mid" x="270" y="171">Use a tool</text>
+    <rect class="node" x="10" y="150" width="120" height="50" /><text class="mid" x="70" y="171">Read</text>
+    <g data-s="1" data-until="2" class="off"><rect class="fill" x="115" y="66" width="110" height="40" /><text class="mid ink" x="170" y="91">Think</text></g>
+    <g data-s="2" data-until="3" class="off"><rect class="fill" x="210" y="150" width="120" height="50" /><text class="mid ink" x="270" y="171">Use a tool</text><text class="mid small ink" x="270" y="189">Wikipedia</text></g>
+    <text data-s="3" data-until="4" class="mid small muted off" x="270" y="189">Wikipedia</text><text data-s="4" class="mid small muted" x="270" y="189">Calculator</text>
+    <g data-s="3" data-until="4" class="off"><rect class="fill" x="10" y="150" width="120" height="50" /><text class="mid ink" x="70" y="171">Read</text><text class="mid small ink" x="70" y="189">Born in 1912</text></g>
+    <text data-s="4" class="mid small muted" x="70" y="189">43.73</text><text data-s="4" class="mid small muted" x="170" y="136">2 loops</text>
+    <path class="line strong draw" data-s="4" pathLength="1" style="--d:500ms" d="M70 200v44" /><g data-s="4" class="rise" style="--d:800ms"><rect class="fill" x="10" y="244" width="320" height="40" /><text class="ink" x="22" y="268.500">He was born in 1912, so about 43.73</text></g>
+  </g>}
+
+  {kind === 'rag' && <g>
+    <rect class="node" x="10" y="8" width="84" height="100" /><path class="line" d="M22 28h60M22 44h60M22 60h44M22 76h60M22 92h36" />
+    <path class="line strong draw" data-s="1" pathLength="1" d="M94 58h28" />
+    {chunks.map((c) => (
+      <g>
+        <g data-s="1" class="rise" style={c.delay}><rect class="box" x={c.x} y={c.y} width="60" height="46" /></g>
+        {c.hit && <rect class="fill" data-s="3" style="--d:500ms" x={c.x} y={c.y} width="60" height="46" />}
+        <path class={c.hit ? 'line mid3' : 'line'} data-s="1" style={c.delay} d={`M${c.x + 9} ${c.y + 16}h42M${c.x + 9} ${c.y + 30}h28`} />
+      </g>
+    ))}
+    <g data-s="2" class="rise"><rect class="box" x="10" y="126" width="320" height="106" /><text class="muted small" x="20" y="145">Placed by meaning</text></g>
+    {dots.map(([x, y], i) => <circle class="dotk pop" data-s="2" style={`--d:${200 + i * 90}ms`} cx={x} cy={y} r="6" />)}
+    <g data-s="3" class="pop"><circle class="ring" cx="226" cy="180" r="37" /><circle class="fill" cx="226" cy="195" r="11" /><text class="mid ink" x="226" y="199.500">?</text></g>
+    {near.map((i) => <circle class="fill pop" data-s="3" style="--d:400ms" cx={dots[i][0]} cy={dots[i][1]} r="6" />)}
+    <g data-s="4" class="rise"><rect class="box" x="10" y="248" width="320" height="44" /><text x="22" y="274.500">Answer, using</text><rect class="hl" x="124" y="258" width="66" height="24" /><rect class="hl" x="200" y="258" width="66" height="24" /><text class="mid small ink" x="157" y="274.500">Chunk 3</text><text class="mid small ink" x="233" y="274.500">Chunk 4</text></g>
+  </g>}
+
+  {kind === 'net' && <g>
+    <text class="muted small" x="10" y="20">Article</text>
+    {['Local', 'player', 'wins', 'title'].map((t, i) => <g data-s="1" class="rise" style={`--d:${i * 130}ms`}><rect class="box" x={10 + i * 82} y="30" width="74" height="30" /><text class="mid" x={47 + i * 82} y="49.500">{t}</text></g>)}
+    {rows[0].map((x, i) => <path class="line draw" data-s="2" pathLength="1" d={`M${47 + i * 82} 60 ${x} 110`} />)}
+    {wires.map((w) => <path class="line thin draw" data-s="3" pathLength="1" style={w.delay} d={w.d} />)}
+    <g data-s="4"><path class="hot-under draw" pathLength="1" d="M137 118 170 170 130 222" /><path class="hot draw" pathLength="1" d="M137 118 170 170 130 222" /></g>
+    {rows.map((r, k) => r.map((x, i) => <circle class="node pop" data-s={k === 0 ? 2 : 3} style={`--d:${(k === 0 ? 300 : k * 350 - 200) + i * 50}ms`} cx={x} cy={118 + k * 52} r="9" />))}
+    <circle class="fill pop" data-s="4" style="--d:500ms" cx="130" cy="222" r="13" />
+    {['World', 'Sports', 'Business', 'Science'].map((t, i) => <text class="mid" data-s="3" style="--d:700ms" x={50 + i * 80} y="256">{t}</text>)}
+    <g data-s="4" class="rise" style="--d:500ms"><rect class="fill" x="95" y="266" width="70" height="26" /><text class="mid ink" x="130" y="283.500">Sports</text></g>
+  </g>}
+
+  {kind === 'site' && <g>
+    <g data-s="1" class="rise"><rect class="box" x="26" y="16" width="84" height="104" /><rect class="box" x="18" y="24" width="84" height="104" /><rect class="node" x="10" y="32" width="84" height="104" /><path class="line fat" d="M22 52h40" /><path class="line" d="M22 70h60M22 84h60M22 98h44M22 112h60" /></g>
+    <path class="line strong draw" data-s="2" pathLength="1" d="M112 84h26" /><g data-s="2" class="pop" style="--d:250ms"><rect class="fill" x="138" y="66" width="64" height="36" /><text class="mid ink" x="170" y="88.500">Build</text></g>
+    <path class="line strong draw" data-s="2" pathLength="1" style="--d:500ms" d="M202 84h24" />
+    <g data-s="2" class="rise" style="--d:700ms"><rect class="node" x="226" y="32" width="104" height="104" /><path class="line" d="M226 48h104" /><path class="line fat" d="M238 64h44" /><path class="line" d="M238 82h80M238 96h80M238 110h52M238 124h80" /></g>
+    <g data-s="3" class="rise"><rect class="inv" x="288" y="72" width="42" height="72" /><path class="line fat onmark2" d="M296 86h18" /><path class="line onmark2" d="M296 100h26M296 111h26M296 122h16" /></g>
+    <text class="muted small" x="10" y="166">Search</text><rect class="node" x="10" y="174" width="320" height="34" /><circle class="line strong" cx="27" cy="189" r="6" /><path class="line strong" d="m31.500 193.500 5 5" />
+    <text class="type" data-s="4" x="46" y="195.500">evaluation</text>
+    {[0, 1].map((i) => <g data-s="4" class="rise" style={`--d:${350 + i * 200}ms`}><rect class="box" x="10" y={216 + i * 38} width="320" height="32" /><rect class="hl" x={i ? 84 : 22} y={225 + i * 38} width="72" height="14" /><path class="line" d={i ? 'M22 270h52M166 270h110' : 'M104 232h150'} /></g>)}
+  </g>}
+</svg>
+<style>
+  .dg { display: block; width: 100%; height: auto; font-size: 13px; font-weight: 550; fill: var(--text); }
+  .dg text { fill: var(--text); } .dg .muted, .dg .lab text { fill: var(--text-secondary); }
+  .lab text { font-size: 12.5px; text-anchor: middle; } .mid { text-anchor: middle; } .small { font-size: 12.5px; } .big { font-size: 20px; font-weight: 750; }
+  .code text { font-family: var(--font-mono); font-size: 12.5px; }
+  .line { fill: none; stroke: var(--control); stroke-width: 1.5; } .strong { stroke: var(--text); stroke-width: 2; } .fat { stroke: var(--text); stroke-width: 6; } .onmark { stroke: var(--on-mark); } .thin { stroke-width: 1; } .dotk { fill: var(--text); } .ring { fill: none; stroke: var(--text); stroke-width: 1.5; stroke-dasharray: 4 4; }
+  .inv { fill: var(--text); stroke: var(--bg); stroke-width: 3; } .onmark2 { stroke: var(--bg); }
+  :global([data-step='3']) .mid3, :global([data-step='4']) .mid3 { stroke: var(--on-mark); }
+  .node { fill: var(--bg); stroke: var(--text); stroke-width: 2; } .box { fill: var(--bg); stroke: var(--text); stroke-width: 1.5; }
+  .fill { fill: var(--mark); stroke: var(--text); stroke-width: 2; } .hl { fill: var(--mark); } .bar { fill: var(--text); } .ghost { fill: none; stroke: var(--control); stroke-width: 1.5; stroke-dasharray: 4 4; }
+  .hot-under { fill: none; stroke: var(--text); stroke-width: 8; } .hot { fill: none; stroke: var(--mark); stroke-width: 4.5; }
+  :global([data-theme='dark']) .hot-under { stroke: var(--bg); }
+  .tick { fill: none; stroke: var(--text); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; } .tick.on { stroke: var(--on-mark); }
+  .dots { fill: var(--control); } .dg .ink { fill: var(--on-mark); }
+  .cursor path { fill: var(--text); stroke: var(--bg); stroke-width: 1.5; }
+
+  /* What each kind of element does while it appears */
+  [data-s] { transition: opacity 260ms ease-out var(--d, 0ms); } [data-s].off { opacity: 0; transition: none; }
+  .rise, .pop, .grow, .wipe, .type { transform-box: fill-box; }
+  .rise { transition: opacity 300ms ease-out var(--d, 0ms), transform 300ms ease-out var(--d, 0ms); } .rise.off { transform: translateY(8px); }
+  .pop { transform-origin: center; transition: opacity 160ms ease-out var(--d, 0ms), transform 260ms cubic-bezier(.2,.8,.3,1) var(--d, 0ms); } .pop.off, .off .pop { transform: scale(.4); opacity: 0; transition: none; }
+  .grow { transform-origin: bottom; transition: transform 550ms cubic-bezier(.2,.8,.3,1) var(--d, 0ms); } .grow.off { transform: scaleY(0); }
+  .draw { stroke-dasharray: 1; transition: stroke-dashoffset 750ms ease-out var(--d, 0ms), opacity 60ms linear var(--d, 0ms); } .draw.off, .off .draw { stroke-dashoffset: 1; transition: none; }
+  .wipe { transform-origin: left; transition: transform 320ms ease-out var(--d, 0ms); } .off .wipe { transform: scaleX(0); transition: none; }
+  .type { clip-path: inset(-4px 0 -4px 0); transition: clip-path 420ms steps(16) var(--d, 0ms); } .type.off, .off .type { clip-path: inset(-4px 100% -4px 0); transition: none; }
+
+  /* Text that ends up on yellow */
+  .dg .flip, .dg .flip3, .dg .flip4 { transition: fill 200ms; }
+  :global([data-step='2']) .dg .flip, :global([data-step='3']) .dg .flip, :global([data-step='4']) .dg .flip { fill: var(--on-mark); }
+  :global([data-step='3']) .dg .flip3, :global([data-step='4']) .dg .flip3, :global([data-step='4']) .dg .flip4 { fill: var(--on-mark); }
+
+  /* Browser: the button moves at step 3, the cursor follows at step 4 */
+  .submit, .cursor { transition: transform 500ms ease-in-out; }
+  :global([data-step='3']) .submit, :global([data-step='4']) .submit { transform: translateX(190px); }
+  .cursor { transform: translate(262px, 60px); }
+  :global([data-step='2']) .cursor { animation: visit 1.5s ease-in-out both; }
+  :global([data-step='3']) .cursor { transform: translate(84px, 144px); }
+  :global([data-step='4']) .cursor { transform: translate(274px, 146px); }
+  @keyframes visit { 0% { transform: translate(262px, 60px); } 25%, 35% { transform: translate(136px, 60px); } 60%, 68% { transform: translate(168px, 96px); } 100% { transform: translate(84px, 144px); } }
+</style>

@@ -1,0 +1,67 @@
+---
+// The site's signature figure: chance that an agent succeeds on every one of
+// k runs, if each run succeeds with probability p and runs are independent.
+const P = 90, K = 8, MAX = 10;
+const pct = (p: number, k: number) => Math.round((p / 100) ** k * 100);
+---
+<figure class="rel" id="rel">
+  <p class="say" aria-live="polite">
+    An agent that works <b data-p>{P}%</b> of the time gets <b data-k>{K}</b> runs in a row right only
+    <b class="mark" data-out>{pct(P, K)}%</b> of the time.
+  </p>
+  <div class="bars" aria-hidden="true">
+    {Array.from({ length: MAX }, (_, i) => (
+      <button type="button" tabindex="-1" class:list={['col', i + 1 === K && 'on']} data-i={i + 1}>
+        <span class="track"><span class="bar" style={`transform:scaleY(${(P / 100) ** (i + 1)})`}></span></span>
+        <span class="n">{i + 1}</span>
+      </button>
+    ))}
+  </div>
+  <p class="axis" aria-hidden="true">runs in a row</p>
+  <div class="ctl">
+    <label for="rp">Success rate for one run</label>
+    <input id="rp" type="range" min="50" max="99" value={P} />
+    <label for="rk">Runs in a row</label>
+    <input id="rk" type="range" min="2" max={MAX} value={K} />
+  </div>
+  <figcaption>Assumes each run is independent. Move the sliders to try it.</figcaption>
+</figure>
+<style>
+  .rel { background: var(--surface-1); padding: 1.5rem; }
+  .say { font-size: 1.1875rem; line-height: 1.5; font-weight: 500; min-height: 4.5em; }
+  .say b { font-weight: 750; font-variant-numeric: tabular-nums; }
+  .bars { display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; margin-top: 1rem; }
+  .col { display: block; padding: 0; }
+  .track { display: flex; align-items: flex-end; height: 10.5rem; border-bottom: 2px solid var(--text); }
+  .bar { width: 100%; height: 100%; background: var(--text); transform-origin: bottom; transition: transform 200ms ease-out; }
+  .on .bar { background: var(--mark); box-shadow: inset 0 0 0 2px var(--text); }
+  [data-theme="dark"] .on .bar { box-shadow: none; }
+  .n { display: block; text-align: center; font-size: 0.8125rem; color: var(--text-muted); padding-top: 0.3rem; font-variant-numeric: tabular-nums; }
+  .on .n { color: var(--text); font-weight: 750; }
+  .axis { text-align: center; font-size: 0.8125rem; color: var(--text-muted); }
+  .ctl { display: grid; margin-top: 0.75rem; font-size: 0.9375rem; font-weight: 550; }
+  .ctl input { appearance: none; width: 100%; height: 2.75rem; background: none; cursor: pointer; margin-bottom: 0.1rem; }
+  .ctl input::-webkit-slider-runnable-track { height: 3px; background: var(--control); }
+  .ctl input::-moz-range-track { height: 3px; background: var(--control); }
+  .ctl input::-webkit-slider-thumb { appearance: none; width: 1.375rem; height: 1.375rem; margin-top: calc(-0.6875rem + 1.5px); background: var(--mark); border: 2px solid #14171f; border-radius: 50%; }
+  .ctl input::-moz-range-thumb { width: 1.125rem; height: 1.125rem; background: var(--mark); border: 2px solid #14171f; border-radius: 50%; }
+  figcaption { font-size: 0.875rem; color: var(--text-muted); }
+</style>
+<script>
+  const root = document.getElementById('rel');
+  if (root) {
+    const rp = root.querySelector<HTMLInputElement>('#rp')!, rk = root.querySelector<HTMLInputElement>('#rk')!;
+    const set = (s: string, v: string) => (root.querySelector(s)!.textContent = v);
+    const draw = () => {
+      const p = +rp.value / 100, k = +rk.value;
+      set('[data-p]', rp.value + '%'); set('[data-k]', String(k));
+      set('[data-out]', Math.round(p ** k * 100) + '%');
+      root.querySelectorAll<HTMLElement>('.col').forEach((c, i) => {
+        c.classList.toggle('on', i + 1 === k);
+        c.querySelector<HTMLElement>('.bar')!.style.transform = `scaleY(${p ** (i + 1)})`;
+      });
+    };
+    rp.addEventListener('input', draw); rk.addEventListener('input', draw);
+    root.querySelectorAll<HTMLElement>('.col').forEach((c) => c.addEventListener('click', () => { rk.value = String(Math.max(2, +c.dataset.i!)); draw(); }));
+  }
+</script>

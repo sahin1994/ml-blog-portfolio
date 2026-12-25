@@ -1,51 +1,74 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import PostRow from '../components/PostRow.astro';
-import ProjectCard from '../components/ProjectCard.astro';
-import { sortByDate, published } from '../utils';
+import SkillMap from '../components/SkillMap.astro';
+import WritingRow from '../components/WritingRow.astro';
+import WorkItem from '../components/WorkItem.astro';
+import { SITE, SOCIALS } from '../consts';
+import { allWriting, published, sortByDate, formatDate } from '../utils';
 
-const posts = sortByDate(published(await getCollection('posts'))).slice(0, 3);
-const projects = published(await getCollection('projects'))
-  .sort((a, b) => Number(b.data.featured) - Number(a.data.featured))
-  .slice(0, 3);
+const everything = published(await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const work = everything.filter((p) => !p.data.personal).slice(0, 3);
+const personal = everything.filter((p) => p.data.personal).slice(0, 3);
+const writing = (await allWriting()).slice(0, 5);
+const [note] = sortByDate(published(await getCollection('notes')));
 ---
-
 <BaseLayout>
-  <div class="mx-auto max-w-3xl px-6">
-    <section class="pt-16 pb-9">
-      <div class="mb-4 flex flex-wrap gap-2 text-[13px]">
-        <span class="rounded-full px-2.5 py-[3px]" style="background:var(--accent-bg);color:var(--accent-text)">machine learning</span>
-        <span class="rounded-full px-2.5 py-[3px]" style="background:var(--pro-bg);color:var(--pro-text)">data science</span>
-        <span class="rounded-full px-2.5 py-[3px]" style="background:var(--success-bg);color:var(--success-text)">engineering</span>
+  <div class="wrap">
+    <section class="hero">
+      <div>
+        <h1 class="display">I build AI agents, and check whether you can trust them.</h1>
+        <p class="lead">
+          I'm Sahin Ahmed, an AI engineer in Bangalore. I work on LLM agents, text-to-SQL and knowledge
+          graphs at Fabrion. Before that I spent four years building ML models at Publicis Media.
+        </p>
+        <p class="go"><a class="link" href="/work">See my work</a> <a class="link" href="/writing">Read my writing</a></p>
       </div>
-      <h1 class="max-w-[30ch] font-serif text-[1.875rem] leading-tight font-medium">
-        I write about the systems behind machine learning.
-      </h1>
-      <p class="mt-4 max-w-[58ch] leading-relaxed text-text-secondary">
-        Data scientist and engineer. Here I share tutorials, deep-dives, and the projects I
-        build — from first principles to production. No hype, just the working details.
-      </p>
+      <SkillMap />
     </section>
 
-    <section class="border-t border-border pt-5">
-      <div class="flex items-baseline justify-between py-3">
-        <h2 class="text-[15px] font-medium">Recent writing</h2>
-        <a href="/writing" class="text-[13px] text-accent-text">all posts <i class="ti ti-arrow-right" aria-hidden="true"></i></a>
-      </div>
-      {posts.map((post) => <PostRow post={post} />)}
+    <section class="section">
+      <header><h2>Work</h2><p><a class="link" href="/work">All work</a></p></header>
+      <div>{work.map((project) => <WorkItem project={project} />)}</div>
     </section>
 
-    {projects.length > 0 && (
-      <section class="mt-4 border-t border-border pt-5">
-        <div class="flex items-baseline justify-between py-3">
-          <h2 class="text-[15px] font-medium">Selected projects</h2>
-          <a href="/projects" class="text-[13px] text-accent-text">all projects <i class="ti ti-arrow-right" aria-hidden="true"></i></a>
-        </div>
-        <div class="grid gap-3 sm:grid-cols-3">
-          {projects.map((project) => <ProjectCard project={project} />)}
-        </div>
+    <section class="section">
+      <header><h2>Projects</h2><p><a class="link" href="/projects">All projects</a></p></header>
+      <div>{personal.map((p) => <a class="row" href={`/projects#${p.id}`}><span class="row-title">{p.data.title}</span><p class="row-desc">{p.data.description}</p></a>)}</div>
+    </section>
+
+    <section class="section">
+      <header><h2>Writing</h2><p><a class="link" href="/writing">All writing</a></p></header>
+      <div>{writing.map((item) => <WritingRow item={item} />)}</div>
+    </section>
+
+    {note && (
+      <section class="section">
+        <header><h2>Latest note</h2><p><a class="link" href="/notes">All notes</a></p></header>
+        <a class="note" href={`/notes#${note.id}`}>
+          <p class="note-text">{note.body?.trim().split('\n\n')[0].replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')}</p>
+          <p class="row-meta">{note.data.title}, {formatDate(note.data.pubDate)}</p>
+        </a>
       </section>
     )}
+
+    <section class="section">
+      <header><h2>Get in touch</h2></header>
+      <div>
+        <p class="lead ct">I like talking about agents, evaluation and measurement. Email is the best way to reach me.</p>
+        <p class="go"><a class="link" href={`mailto:${SITE.email}`}>{SITE.email}</a> <a class="link" href={SOCIALS[0].href}>LinkedIn</a></p>
+      </div>
+    </section>
   </div>
 </BaseLayout>
+<style>
+  .hero { display: grid; gap: 2.5rem; padding-block: 2.75rem 3.5rem; }
+  .hero .lead { margin-top: 1.5rem; max-width: 34em; }
+  .go { display: flex; flex-wrap: wrap; gap: 1rem 1.75rem; margin-top: 1.75rem; }
+  .ct { max-width: 34em; }
+  .note-text { font-family: var(--font-serif); font-size: clamp(1.3125rem, 1.1rem + 0.9vw, 1.625rem); line-height: 1.45; max-width: 32em; }
+  .note:hover .note-text { text-decoration: underline; text-decoration-color: var(--mark); text-decoration-thickness: 4px; text-underline-offset: 5px; }
+  @media (min-width: 60rem) {
+    .hero { grid-template-columns: minmax(0, 1fr) 25rem; gap: 4rem; padding-block: 5rem; align-items: center; }
+  }
+</style>

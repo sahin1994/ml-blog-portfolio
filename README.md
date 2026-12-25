@@ -73,25 +73,35 @@ draft: false              # hide from the site while true
 ---
 ```
 
-Reading time is computed automatically. Categories map to colors in
-`src/consts.ts` (`CATEGORY_COLOR`).
+Reading time is computed automatically.
+
+## Writing a note
+
+Notes are short thoughts. Add a `.md` file to `src/content/notes/` with `title`
+and `pubDate`. Add `linkedin: "https://..."` to link to the matching LinkedIn post.
 
 ## Adding a project
 
-Add a file to `src/content/projects/` with `title`, `description`, `pubDate`,
-`color`, `icon` (any Tabler icon name), `tech`, and optional `repo` / `demo`.
+Copy `src/content/projects/project-template.md`, fill it in and set `draft: false`.
+
+- `personal: true` puts it on the Projects page. Leave it out for the Work page.
+- `diagram` picks an animated diagram from `src/components/ProjectDiagram.astro`.
+  Each has four parts, so write four short `steps`.
+- `repo` shows a "Code on GitHub" link. Use a public repository.
+- `order` sets the position in the list; lower comes first.
 
 ## Structure
 
 ```
 src/
-├─ pages/          routes (index, writing, projects, tags, about, 404, rss)
+├─ pages/          routes (home, work, projects, writing, notes, tags, about, 404, rss)
 ├─ layouts/        BaseLayout, PostLayout, ProjectLayout
-├─ components/     Nav, Footer, PostRow, ProjectCard, Callout
-├─ content/        posts/ and projects/ (your Markdown/MDX)
-├─ styles/         global.css — all design tokens live here
-├─ consts.ts       site name, nav, socials, category colors
-└─ content.config.ts   collection schemas
+├─ components/     Nav, Footer, SkillMap (home page diagram), WorkItem, ProjectDiagram, ...
+├─ content/        posts/, notes/ and projects/ (your Markdown/MDX)
+├─ data/           medium.ts: the Medium articles listed under Writing
+├─ styles/         global.css: colours, fonts and shared styles
+├─ consts.ts       site name, menu, social links
+└─ content.config.ts   the fields each kind of content can have
 ```
 
 ## Deploying to Cloudflare Pages
@@ -109,7 +119,7 @@ redeploys). One-time setup:
 4. **Save and Deploy.** You get `https://ml-blog-portfolio.pages.dev`.
 
 After that, `git push` auto-deploys. Build config lives in the repo:
-`.nvmrc` (Node 22), `engines` in `package.json`, `robots.txt` + `og.svg` in
+`.nvmrc` (Node 22), `engines` in `package.json`, `robots.txt` + `og.png` in
 `public/`, and `site` in `astro.config.mjs`.
 
 ### Custom domain
@@ -121,5 +131,3 @@ Add it under the Pages project → **Custom domains**, then set `site` in
   a devDependency, installed automatically by the host.
 - The `studio/` folder is a **local tool** — it is never built or served by the
   site (Astro only builds `src/pages/`). Do not deploy it.
-- Placeholder content to update with your own: social handles (X, LinkedIn) in
-  `src/consts.ts`, and the `repo`/`demo` URLs in `src/content/projects/`.

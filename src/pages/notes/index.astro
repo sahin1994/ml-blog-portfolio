@@ -1,0 +1,28 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { published, sortByDate, formatDate } from '../../utils';
+const notes = await Promise.all(sortByDate(published(await getCollection('notes'))).map(async (n) => ({ n, ...(await render(n)) })));
+---
+<BaseLayout title="Notes" description="Short thoughts by Sahin Ahmed on AI engineering.">
+  <div class="wrap" data-pagefind-body>
+    <header class="head">
+      <h1 class="title">Notes</h1>
+      <p class="lead">Short thoughts, often posted on LinkedIn too.</p>
+    </header>
+    {notes.map(({ n, Content }) => (
+      <article class="section" id={n.id}>
+        <header>
+          <h2><a href={`#${n.id}`}>{n.data.title}</a></h2>
+          <p class="d">{formatDate(n.data.pubDate)}</p>
+          {n.data.linkedin && <p><a class="link" href={n.data.linkedin}>Discuss on LinkedIn</a></p>}
+        </header>
+        <div class="prose"><Content /></div>
+      </article>
+    ))}
+  </div>
+</BaseLayout>
+<style>
+  .head { padding-block: 3rem 2.5rem; } .lead { margin-top: 1rem; }
+  .d { color: var(--text-muted); } .prose { max-width: 42rem; }
+</style>

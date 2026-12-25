@@ -1,0 +1,118 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import ProjectDiagram from './ProjectDiagram.astro';
+const { project } = Astro.props as { project: CollectionEntry<'projects'> };
+const { title, description, area, diagram, steps, stats, tech, repo, demo } = project.data;
+// A project gets its own page as soon as it has a body.
+const writeup = Boolean(project.body?.trim());
+---
+<div class="item">
+<details class="work" id={project.id}>
+  <summary>
+    <svg class="glyph" viewBox="0 0 48 36" aria-hidden="true">
+      {diagram === 'graph' && <g><path d="M24 18 9 7M24 18 40 9M24 18 12 30M24 18l15 11M9 7l31 2" /><circle class="n" cx="9" cy="7" r="3.500" /><circle class="n" cx="40" cy="9" r="3.500" /><circle class="n" cx="12" cy="30" r="3.500" /><circle class="n" cx="39" cy="29" r="3.500" /><circle class="dot" cx="24" cy="18" r="5" /></g>}
+      {diagram === 'sql' && <g><path d="M6 4h36v28H6zM6 13h36M6 22.500h36M18 4v28M30 4v28" /><path class="dot" d="M18 13h12v9.500H18z" /></g>}
+      {diagram === 'browser' && <g><path d="M5 4h38v28H5zM5 11h38" /><path class="dot" d="M21 16v11l3-2.500 2 4 2-1-2-4h4z" /></g>}
+      {diagram === 'react' && <g><path d="M36 12a14 14 0 1 0 2 9" /><path d="M37 4v9h-9" /><circle class="dot" cx="24" cy="18" r="4" /></g>}
+      {diagram === 'rag' && <g><path d="M12 3h17l7 7v23H12zM29 3v7h7M18 15h12M18 27h8" /><path d="M18 21h12" stroke-width="5" stroke-linecap="butt" /></g>}
+      {diagram === 'net' && <g><path d="M9 9 24 18 9 27M39 9 24 18l15 9" /><circle class="n" cx="9" cy="9" r="4" /><circle class="n" cx="9" cy="27" r="4" /><circle class="n" cx="39" cy="9" r="4" /><circle class="dot" cx="39" cy="27" r="4" /><circle class="n" cx="24" cy="18" r="4" /></g>}
+      {diagram === 'site' && <g><path d="M5 4h38v28H5zM5 11h38M12 18h12M12 25h8" /><path class="dot" d="M30 17h7v9h-7z" /></g>}
+      {diagram === 'budget' && <g><path d="M5 32h38" /><path class="dot" d="M9 14h7v18H9zM21 22h7v10h-7zM33 7h7v25h-7z" /></g>}
+    </svg>
+    <span class="text">
+      {area && <span class="area">{area}</span>}
+      <h3>{title}</h3>
+      <span class="desc">{description}</span>
+    </span>
+    <svg class="plus" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16" /><path class="v" d="M12 4v16" /></svg>
+  </summary>
+
+  <div class="panel" data-step={steps.length}>
+    {diagram && (
+      <figure>
+        <ProjectDiagram kind={diagram} />
+        <figcaption>Simplified example <button type="button" class="link" data-replay>Replay</button></figcaption>
+      </figure>
+    )}
+    <div class="info">
+      <ol>
+        {steps.map((s, i) => (
+          <li><button type="button" data-go={i + 1} aria-current={i + 1 === steps.length ? 'step' : undefined}><span class="num" aria-hidden="true">{i + 1}</span><span>{s}</span></button></li>
+        ))}
+      </ol>
+      {stats.length > 0 && <dl>{stats.map((s) => <div><dt>{s.value}</dt><dd>{s.label}</dd></div>)}</dl>}
+      {tech.length > 0 && <p class="tech">Built with {tech.join(', ')}</p>}
+      {writeup && <p class="links"><a class="link" href={`/work/${project.id}`}>Read the full story</a></p>}
+    </div>
+  </div>
+</details>
+{(repo || demo) && <p class="code">{repo && <a class="link" href={repo} aria-label={`${title}: code on GitHub`}>Code on GitHub</a>} {demo && <a class="link" href={demo}>Demo</a>}</p>}
+</div>
+<style>
+  .item { border-bottom: 1px solid var(--border); }
+  .code { display: flex; flex-wrap: wrap; gap: 1.25rem; margin: -0.75rem 0 1.5rem 4.25rem; }
+  .work { interpolate-size: allow-keywords; scroll-margin-top: 6rem; }
+  .work::details-content { block-size: 0; overflow: clip; transition: block-size 280ms ease-out, content-visibility 280ms allow-discrete; }
+  .work[open]::details-content { block-size: auto; }
+  summary { display: grid; grid-template-columns: 3rem minmax(0, 1fr) 1.5rem; gap: 1.25rem; align-items: start; padding-block: 1.5rem; cursor: pointer; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  .glyph { width: 3rem; margin-top: 0.2rem; fill: none; stroke: var(--text); stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; }
+  .glyph .dot { fill: var(--text); } .glyph .n { fill: var(--bg); }
+  .text { display: block; } .area { display: block; font-size: 0.9375rem; color: var(--text-muted); line-height: 1.4; }
+  h3 { display: inline; font-size: 1.375rem; font-weight: 700; letter-spacing: -0.018em; line-height: 1.35;
+    background: linear-gradient(var(--mark), var(--mark)) 0 100% / 0 100% no-repeat; transition: background-size 180ms ease-out, color 180ms ease-out; }
+  summary:hover h3, .work[open] h3 { background-size: 100% 100%; color: var(--on-mark); }
+  .desc { display: block; margin-top: 0.4rem; max-width: 58ch; color: var(--text-secondary); }
+  .plus { width: 1.5rem; height: 1.5rem; margin-top: 0.75rem; fill: none; stroke: var(--text); stroke-width: 2.25; }
+  .plus .v { transform-origin: center; transition: transform 200ms ease-out; } .work[open] .plus .v { transform: scaleY(0); }
+
+  .panel { display: grid; gap: 1.5rem; margin-bottom: 1.75rem; padding: 1rem; background: var(--surface-1); }
+  figure { min-width: 0; } figcaption { display: flex; justify-content: space-between; align-items: center; min-height: 2.75rem; margin-top: 0.5rem; font-size: 0.875rem; color: var(--text-muted); }
+  figcaption button { color: var(--text); font-size: 0.9375rem; }
+  ol button { display: grid; grid-template-columns: 1.75rem minmax(0, 1fr); gap: 0.75rem; width: 100%; min-height: 2.75rem; padding-block: 0.5rem; text-align: left; line-height: 1.45; color: var(--text-secondary); transition: color 160ms ease-out; }
+  ol button:hover, ol button[aria-current] { color: var(--text); }
+  .num { display: grid; place-items: center; width: 1.75rem; height: 1.75rem; margin-top: -0.1rem; border: 2px solid var(--text); background: var(--bg); color: var(--text); font-size: 0.9375rem; font-weight: 700; transition: background-color 160ms ease-out; }
+  [aria-current] .num { background: var(--mark); color: var(--on-mark); }
+  dl { margin-top: 1rem; border-top: 1px solid var(--border); }
+  dl div { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: 0.75rem; align-items: baseline; padding-block: 0.6rem; border-bottom: 1px solid var(--border); }
+  dt { font-size: 1.1875rem; font-weight: 750; letter-spacing: -0.015em; } dd { font-size: 0.9375rem; line-height: 1.45; color: var(--text-secondary); }
+  .tech { margin-top: 1rem; font-size: 0.9375rem; color: var(--text-muted); } .links { display: flex; flex-wrap: wrap; gap: 1.25rem; margin-top: 1rem; }
+  /* Phones: the diagram stays in view while you read the points */
+  @media (max-width: 47.99rem) and (min-height: 40rem) { figure { position: sticky; top: 5.5rem; z-index: 1; margin: -1rem -1rem 0; padding: 1rem 1rem 0; background: var(--surface-1); border-bottom: 1px solid var(--border); } }
+  @media (min-width: 48rem) { .panel { grid-template-columns: minmax(0, 21rem) minmax(0, 1fr); gap: 2rem; padding: 1.5rem; } }
+  @media (min-width: 60rem) { :global(.list) .panel { grid-template-columns: minmax(0, 27rem) minmax(0, 1fr); gap: 3rem; padding: 2rem; } }
+  @media (max-width: 30rem) { summary { grid-template-columns: 2.25rem minmax(0, 1fr) 1.25rem; gap: 0.875rem; } .glyph { width: 2.25rem; } .code { margin-left: 3.125rem; } .plus { width: 1.25rem; } h3 { font-size: 1.25rem; } }
+</style>
+<script>
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  document.querySelectorAll<HTMLDetailsElement>('details.work').forEach((work) => {
+    const panel = work.querySelector<HTMLElement>('.panel')!;
+    const buttons = [...panel.querySelectorAll<HTMLButtonElement>('[data-go]')];
+    const parts = [...panel.querySelectorAll<SVGElement>('.dg [data-s]')];
+    let timer = 0;
+    const show = (n: number) => {
+      panel.dataset.step = String(n);
+      parts.forEach((p) => p.classList.toggle('off', +p.dataset.s! > n || n >= +(p.dataset.until ?? 99)));
+      buttons.forEach((b) => (+b.dataset.go! === n ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current')));
+    };
+    const stop = () => clearTimeout(timer);
+    const play = () => {
+      stop();
+      if (still.matches || !parts.length) return show(buttons.length);
+      show(0);
+      let n = 0;
+      const next = () => { show(++n); if (n < buttons.length) timer = window.setTimeout(next, 2400); };
+      timer = window.setTimeout(next, 350);
+    };
+    work.addEventListener('toggle', () => (work.open ? play() : stop()));
+    panel.querySelector('[data-replay]')?.addEventListener('click', play);
+    buttons.forEach((b) => b.addEventListener('click', () => { stop(); show(+b.dataset.go!); }));
+  });
+  // A link such as /work#text-to-sql opens that project.
+  const openLinked = () => {
+    const el = location.hash && document.getElementById(location.hash.slice(1));
+    if (el instanceof HTMLDetailsElement) el.open = true;
+  };
+  openLinked();
+  addEventListener('hashchange', openLinked);
+</script>

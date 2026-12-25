@@ -1,16 +1,17 @@
 ---
 // Site-wide full-text search powered by Pagefind. The index is generated at
 // build time (`pagefind --site dist`), so search works in `npm run preview`
-// and in production — not in `astro dev` (there's no built index yet).
+// and in production, not in `astro dev` (there's no built index yet).
+import Icon from './Icon.astro';
 ---
 
-<div id="search-modal" class="search-modal" hidden>
+<div id="search-modal" class="search-modal" role="dialog" aria-modal="true" aria-label="Search" hidden>
   <div class="search-backdrop" data-close></div>
   <div class="search-panel">
     <div class="search-head">
       <span class="text-sm text-text-muted">Search</span>
-      <button data-close aria-label="Close search" class="text-text-muted hover:text-text">
-        <i class="ti ti-x" aria-hidden="true"></i>
+      <button data-close aria-label="Close search" class="icon-btn">
+        <Icon name="close" />
       </button>
     </div>
     <div id="pf-search"></div>
@@ -44,7 +45,7 @@
     overflow-y: auto;
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 14px;
+    border-radius: 4px;
     padding: 14px 16px 16px;
     box-shadow: 0 16px 48px rgba(0, 0, 0, 0.18);
   }
@@ -67,13 +68,13 @@
     border-radius: 4px;
   }
   #pf-search {
-    --pagefind-ui-primary: var(--accent);
+    --pagefind-ui-primary: var(--text);
     --pagefind-ui-text: var(--text);
     --pagefind-ui-background: var(--surface);
     --pagefind-ui-border: var(--border);
     --pagefind-ui-tag: var(--surface-1);
     --pagefind-ui-border-width: 1px;
-    --pagefind-ui-border-radius: 10px;
+    --pagefind-ui-border-radius: 4px;
     --pagefind-ui-font: var(--font-sans);
   }
 </style>
@@ -113,7 +114,9 @@
       }
     }
 
+    let last = null;
     function open() {
+      last = document.activeElement;
       modal.hidden = false;
       init();
       setTimeout(() => {
@@ -123,13 +126,14 @@
     }
     function close() {
       modal.hidden = true;
+      last?.focus?.();
     }
 
     window.openSearch = open;
     document.getElementById('search-open')?.addEventListener('click', open);
     modal.querySelectorAll('[data-close]').forEach((el) => el.addEventListener('click', close));
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') close();
+      if (e.key === 'Escape' && !modal.hidden) close();
       if (e.key === '/' && modal.hidden && !/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName)) {
         e.preventDefault();
         open();

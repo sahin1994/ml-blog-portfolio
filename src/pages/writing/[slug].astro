@@ -2,11 +2,12 @@
 import { getCollection, render } from 'astro:content';
 import PostLayout from '../../layouts/PostLayout.astro';
 import Callout from '../../components/Callout.astro';
+import Reliability from '../../components/Reliability.astro';
 import { sortByDate, published } from '../../utils';
 
 // Components made available to every post's MDX, so authors never need to
 // import them (a forgotten import can't break the build).
-const mdxComponents = { Callout };
+const mdxComponents = { Callout, Reliability };
 
 export async function getStaticPaths() {
   const posts = sortByDate(published(await getCollection('posts')));

@@ -1,0 +1,20 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import WorkItem from '../../components/WorkItem.astro';
+import { published } from '../../utils';
+const all = published(await getCollection('projects')).filter((p) => !p.data.personal).sort((a, b) => a.data.order - b.data.order);
+---
+<BaseLayout title="Work" description="AI systems Sahin Ahmed has built, what each one does and how it was measured.">
+  <div class="wrap">
+    <header class="head">
+      <h1 class="title">Work</h1>
+      <p class="lead">A few things I've built. Select one to see how it works.</p>
+    </header>
+    <div class="list">{all.map((project) => <WorkItem project={project} />)}</div>
+  </div>
+</BaseLayout>
+<style>
+  .head { padding-block: 3rem 2.5rem; } .lead { margin-top: 1rem; max-width: 38em; }
+  .list { border-top: 1px solid var(--border); }
+</style>

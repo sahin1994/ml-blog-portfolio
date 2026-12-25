@@ -1,0 +1,105 @@
+---
+// Home page visual: one AI system, where every part is something Sahin builds.
+// Click a part to see what it involves. Text comes from the resume.
+const parts = {
+  agent: { name: 'Agents', does: 'LLM agents that plan, use tools and keep long-term memory.', tools: 'LangGraph, LangChain, tool calling, AWS Bedrock' },
+  sql: { name: 'Text-to-SQL', does: 'Plain-English questions turned into database queries.', tools: 'SQL, PostgreSQL, dbt, fine-tuned retrievers' },
+  graph: { name: 'Knowledge graphs', does: 'Connected data, for questions about how things relate.', tools: 'ArcadeDB, NetworkX, Python' },
+  docs: { name: 'Document search', does: 'Retrieval that finds the right passage before the model answers (RAG).', tools: 'Embeddings, Milvus, LangChain' },
+  checks: { name: 'Evaluation', does: 'Checking answers against the data, and measuring how often they are right.', tools: 'RAGAS, DeepEval, LLM-as-judge' },
+  ml: { name: 'Machine learning', does: 'Training, fine-tuning and Bayesian models that show their uncertainty.', tools: 'PyTorch, LoRA, XGBoost, PyMC' },
+  ship: { name: 'Deployment', does: 'Turning a model into an application people can use.', tools: 'FastAPI, Docker, vLLM, MLflow' },
+} as const;
+type Key = keyof typeof parts;
+const start: Key = 'checks';
+const sources: Key[] = ['sql', 'graph', 'docs'];
+const base: Key[] = ['ml', 'ship'];
+---
+<figure class="map" id="skill-map" aria-label="The parts of an AI system Sahin builds">
+  <p class="end">A question in plain English</p>
+  <svg class="wire" viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true"><path d="M150 0V16" /></svg>
+
+  <button type="button" class="part wide" data-k="agent" aria-pressed="false">
+    <svg viewBox="0 0 48 36" aria-hidden="true"><path d="M35 12a13 13 0 1 0 1.5 10" /><path d="M36.500 5v8h-8" /><circle class="dot" cx="24" cy="18" r="3.500" /></svg>
+    <span>{parts.agent.name}</span>
+  </button>
+  <svg class="wire" viewBox="0 0 300 22" preserveAspectRatio="none" aria-hidden="true"><path d="M150 0V22M150 11H49V22M150 11H251V22" /></svg>
+
+  <div class="three">
+    {sources.map((k) => (
+      <button type="button" class="part tall" data-k={k} aria-pressed="false">
+        {k === 'sql' && <svg viewBox="0 0 48 36" aria-hidden="true"><path d="M6 4h36v28H6zM6 13h36M6 22.500h36M18 4v28M30 4v28" /><path class="dot" d="M18 13h12v9.500H18z" /></svg>}
+        {k === 'graph' && <svg viewBox="0 0 48 36" aria-hidden="true"><path d="M24 18 9 7M24 18 40 9M24 18 12 30M24 18l15 11M9 7l31 2" /><circle class="n" cx="9" cy="7" r="3.500" /><circle class="n" cx="40" cy="9" r="3.500" /><circle class="n" cx="12" cy="30" r="3.500" /><circle class="n" cx="39" cy="29" r="3.500" /><circle class="dot" cx="24" cy="18" r="5" /></svg>}
+        {k === 'docs' && <svg viewBox="0 0 48 36" aria-hidden="true"><path d="M12 2h17l7 7v25H12zM29 2v7h7" /><path d="M17 14h14M17 27h10" /><path class="bar" d="M17 20.500h14" /></svg>}
+        <span>{parts[k].name}</span>
+      </button>
+    ))}
+  </div>
+  <svg class="wire" viewBox="0 0 300 22" preserveAspectRatio="none" aria-hidden="true"><path d="M150 0V22M49 0V11H251V0" /></svg>
+
+  <button type="button" class="part wide" data-k="checks" aria-pressed="true">
+    <svg viewBox="0 0 48 36" aria-hidden="true"><path d="m8 9 3.500 3.500L18 6M8 25l3.500 3.500L18 22" /><path d="M25 10h16M25 26h16" /></svg>
+    <span>{parts.checks.name}</span>
+  </button>
+  <svg class="wire" viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true"><path d="M150 0V16" /></svg>
+  <p class="end">An answer you can check</p>
+
+  <p class="end base">What it all runs on</p>
+  <div class="two">
+    {base.map((k) => (
+      <button type="button" class="part wide" data-k={k} aria-pressed="false">
+        {k === 'ml' && <svg viewBox="0 0 48 36" aria-hidden="true"><path d="M4 31h40" /><path d="M6 30c9 0 10-24 18-24s9 24 18 24" /><path d="M24 6v25" stroke-dasharray="3 3" /></svg>}
+        {k === 'ship' && <svg viewBox="0 0 48 36" aria-hidden="true"><path d="M8 5h32v11H8zM8 20h32v11H8z" /><path d="M14 10.500h.01M14 25.500h.01M20 10.500h13M20 25.500h13" /></svg>}
+        <span>{parts[k].name}</span>
+      </button>
+    ))}
+  </div>
+
+  <figcaption aria-live="polite">
+    <strong data-name>{parts[start].name}</strong>
+    <span data-does>{parts[start].does}</span>
+    <span class="tools" data-tools>{parts[start].tools}</span>
+    <span class="tools hint" data-hint>Select any part to see what I use there.</span>
+  </figcaption>
+</figure>
+<script is:inline type="application/json" id="skill-data" set:html={JSON.stringify(parts)} />
+<style>
+  .map { background: var(--surface-1); padding: 1.25rem; }
+  .end { text-align: center; font-size: 0.9375rem; font-weight: 550; color: var(--text-secondary); }
+  .wire { display: block; width: 100%; height: 1.125rem; }
+  .wire path { fill: none; stroke: var(--control); stroke-width: 2; vector-effect: non-scaling-stroke; }
+  .part { display: flex; align-items: center; justify-content: center; gap: 0.75rem; width: 100%; min-height: 3.25rem; padding: 0.4rem 0.5rem;
+    background: var(--bg); color: var(--text); border: 2px solid var(--text); font-weight: 650; font-size: 1rem; line-height: 1.2;
+    transition: background-color 160ms ease-out, color 160ms ease-out; }
+  .part:hover { background: color-mix(in srgb, var(--mark) 35%, var(--bg)); }
+  .part[aria-pressed='true'] { background: var(--mark); color: var(--on-mark); }
+  .part svg { width: 2.5rem; height: 1.875rem; flex: none; fill: none; stroke: currentColor; stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; }
+  .part .dot { fill: currentColor; } .part .n { fill: var(--bg); } .part .bar { stroke-width: 6; stroke-linecap: butt; }
+  .part[aria-pressed='true'] .n { fill: var(--mark); }
+  .three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
+  .tall { flex-direction: column; gap: 0.5rem; padding-block: 0.75rem; font-size: 0.9375rem; }
+  .tall svg { width: 3.25rem; height: 2.4375rem; }
+  .tall span { min-height: 2.4em; display: flex; align-items: center; text-align: center; }
+  .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; margin-top: 0.4rem; }
+  .base { margin-top: 0.9rem; padding-top: 0.9rem; border-top: 1px dashed var(--control); }
+  .two .part span { width: min-content; text-align: left; }
+  .two .part { font-size: 0.9375rem; gap: 0.5rem; }
+  figcaption { margin-top: 1rem; min-height: 8.75rem; line-height: 1.45; }
+  figcaption strong { display: block; font-size: 1.125rem; font-weight: 700; }
+  figcaption span { display: block; color: var(--text-secondary); }
+  .tools { margin-top: 0.3rem; font-size: 0.9375rem; }
+  .hint { color: var(--text-muted); }
+  .hint[hidden] { display: none; }
+  @media (max-width: 24rem) { .map { padding: 1rem; } .two { grid-template-columns: 1fr; } .two .part span { width: auto; } }
+  @media (max-width: 22rem) { .tall { font-size: 0.8125rem; padding-inline: 0.15rem; } }
+</style>
+<script>
+  const map = document.getElementById('skill-map');
+  const data = JSON.parse(document.getElementById('skill-data')?.textContent ?? '{}');
+  map?.querySelectorAll<HTMLButtonElement>('.part').forEach((b) => b.addEventListener('click', () => {
+    map.querySelectorAll('.part').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    map.querySelector<HTMLElement>('[data-hint]')!.hidden = true;
+    const p = data[b.dataset.k!];
+    for (const f of ['name', 'does', 'tools']) map.querySelector(`[data-${f}]`)!.textContent = p[f];
+  }));
+</script>

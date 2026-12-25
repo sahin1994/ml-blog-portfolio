@@ -9,6 +9,8 @@ import remarkMermaid from './src/lib/remark-mermaid.mjs';
 // Live deployment URL. Change to your custom domain when you add one.
 export default defineConfig({
   site: 'https://ml-blog-portfolio.sahin-samia.workers.dev',
+  // Keeps an old address working after a tag was renamed.
+  redirects: { '/tags/agentic': '/tags/agents' },
   integrations: [mdx(), sitemap()],
   vite: {
     plugins: [tailwindcss()],

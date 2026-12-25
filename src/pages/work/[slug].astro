@@ -3,21 +3,11 @@ import { getCollection, render } from 'astro:content';
 import ProjectLayout from '../../layouts/ProjectLayout.astro';
 import Callout from '../../components/Callout.astro';
 import { published } from '../../utils';
-
-const mdxComponents = { Callout };
-
 export async function getStaticPaths() {
-  const projects = published(await getCollection('projects'));
-  return projects.map((project) => ({
-    params: { slug: project.id },
-    props: { project },
-  }));
+  const projects = published(await getCollection('projects')).filter((p) => p.body?.trim());
+  return projects.map((project) => ({ params: { slug: project.id }, props: { project } }));
 }
-
 const { project } = Astro.props;
 const { Content } = await render(project);
 ---
-
-<ProjectLayout project={project}>
-  <Content components={mdxComponents} />
-</ProjectLayout>
+<ProjectLayout project={project}><Content components={{ Callout }} /></ProjectLayout>

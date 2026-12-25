@@ -1,120 +1,84 @@
 ---
+import 'katex/dist/katex.min.css';
 import BaseLayout from './BaseLayout.astro';
-import { CATEGORY_COLOR } from '../consts';
 import { formatDate, readMinutes } from '../utils';
 import type { CollectionEntry } from 'astro:content';
 import type { MarkdownHeading } from 'astro';
-
-interface Props {
-  post: CollectionEntry<'posts'>;
-  headings: MarkdownHeading[];
-  prev?: CollectionEntry<'posts'>;
-  next?: CollectionEntry<'posts'>;
-}
+interface Props { post: CollectionEntry<'posts'>; headings: MarkdownHeading[]; prev?: CollectionEntry<'posts'>; next?: CollectionEntry<'posts'> }
 const { post, headings, prev, next } = Astro.props;
-const color = CATEGORY_COLOR[post.data.category] ?? 'accent';
-const mins = readMinutes(post.body);
+const { title, description, pubDate, updatedDate, tags } = post.data;
 const toc = headings.filter((h) => h.depth === 2);
 ---
-
-<BaseLayout title={post.data.title} description={post.data.description}>
-  <article class="mx-auto max-w-2xl px-6" data-pagefind-body>
-    <header class="pt-10">
-      <div class="mb-4 flex items-center gap-2.5 text-xs">
-        <span
-          class="rounded-full px-2.5 py-0.5"
-          style={`background: var(--${color}-bg); color: var(--${color}-text)`}
-          data-pagefind-filter="category"
-        >
-          {post.data.category}
-        </span>
-        <span class="text-text-muted">
-          {post.data.tags.join(' · ')}{post.data.tags.length ? ' · ' : ''}{mins} min read
-        </span>
-      </div>
-
-      <h1 class="font-serif text-[2rem] leading-tight font-medium">{post.data.title}</h1>
-      <p class="mt-4 font-serif text-lg leading-relaxed text-text-secondary">
-        {post.data.description}
+<BaseLayout title={title} description={description} type="article">
+  <article class="wrap" data-pagefind-body>
+    <header>
+      <h1 class="title">{title}</h1>
+      <p class="lead">{description}</p>
+      <p class="meta">
+        {formatDate(pubDate)}{updatedDate && `, updated ${formatDate(updatedDate)}`}, {readMinutes(post.body)} min read
+        {tags.map((t) => <a href={`/tags/${t}`}>{t}</a>)}
       </p>
-
-      <div class="mt-6 flex items-center gap-3 border-y border-border py-4">
-        <span
-          class="flex h-[38px] w-[38px] items-center justify-center rounded-full bg-accent text-sm font-medium text-white"
-          >SA</span
-        >
-        <div>
-          <p class="text-sm font-medium">Sahin Ahmed</p>
-          <p class="text-[13px] text-text-muted">{formatDate(post.data.pubDate)}</p>
-        </div>
-      </div>
     </header>
-
-    {
-      toc.length > 1 && (
-        <nav class="mt-6 rounded-xl bg-surface-1 p-4" data-pagefind-ignore>
-          <p class="mb-2.5 text-xs tracking-wide text-text-muted uppercase">On this page</p>
-          <ul class="flex flex-col gap-2 text-sm">
-            {toc.map((h) => (
-              <li>
-                <a href={`#${h.slug}`} class="text-text-secondary hover:text-accent-text">
-                  {h.text}
-                </a>
-              </li>
-            ))}
-          </ul>
+    <div class="cols">
+      {toc.length > 1 && (
+        <nav class="toc" aria-label="On this page" data-pagefind-ignore>
+          <p>On this page</p>
+          <ul>{toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ul>
         </nav>
-      )
-    }
-
-    <div class="prose mt-8">
-      <slot />
+      )}
+      <div class="prose"><slot /></div>
     </div>
-
-    <nav class="mt-10 flex gap-3 border-t border-border pt-6" data-pagefind-ignore>
-      {
-        prev ? (
-          <a href={`/writing/${prev.id}`} class="flex-1 rounded-xl border border-border p-3 hover:bg-surface-1">
-            <p class="mb-1 text-xs text-text-muted">
-              <i class="ti ti-arrow-left" aria-hidden="true" /> previous
-            </p>
-            <p class="text-sm font-medium">{prev.data.title}</p>
-          </a>
-        ) : (
-          <span class="flex-1" />
-        )
-      }
-      {
-        next ? (
-          <a href={`/writing/${next.id}`} class="flex-1 rounded-xl border border-border p-3 text-right hover:bg-surface-1">
-            <p class="mb-1 text-xs text-text-muted">
-              next <i class="ti ti-arrow-right" aria-hidden="true" />
-            </p>
-            <p class="text-sm font-medium">{next.data.title}</p>
-          </a>
-        ) : (
-          <span class="flex-1" />
-        )
-      }
+    <nav class="more" aria-label="More posts" data-pagefind-ignore>
+      {next && <a class="row" href={`/writing/${next.id}`}><span class="row-meta">Newer</span><br /><span class="row-title">{next.data.title}</span></a>}
+      {prev && <a class="row" href={`/writing/${prev.id}`}><span class="row-meta">Older</span><br /><span class="row-title">{prev.data.title}</span></a>}
     </nav>
   </article>
 </BaseLayout>
+<style>
+  header { padding-block: 3rem 2rem; max-width: 50rem; }
+  .lead { margin-top: 1rem; max-width: 60ch; }
+  .meta { margin-top: 1.25rem; color: var(--text-muted); font-size: 0.9375rem; }
+  .meta a { margin-left: 1rem; text-decoration: underline; text-underline-offset: 4px; }
+  .prose { max-width: 42rem; min-width: 0; }
+  .toc { background: var(--surface-1); padding: 1.25rem; margin-bottom: 2rem; font-size: 0.9375rem; }
+  .toc p { font-weight: 700; margin-bottom: 0.35rem; }
+  .toc a { display: block; padding-block: 0.4rem; color: var(--text-secondary); line-height: 1.4; }
+  .toc a:hover, .toc a.here { color: var(--text); }
+  .more { margin-top: 4rem; border-top: 1px solid var(--border); padding-top: 1.5rem; max-width: 42rem; }
+  .more .row:last-child { border-bottom: 0; }
+  @media (min-width: 64rem) {
+    .cols { display: grid; grid-template-columns: minmax(0, 42rem) 15rem; justify-content: space-between; }
+    .prose { grid-column: 1; grid-row: 1; }
+    .toc { grid-column: 2; grid-row: 1; align-self: start; position: sticky; top: 6rem; background: none; padding: 0; }
+    .toc a.here { font-weight: 650; background: linear-gradient(var(--mark), var(--mark)) 0 50% / 4px 70% no-repeat; padding-left: 0.9rem; }
+  }
+</style>
+<script>
+  const links = new Map([...document.querySelectorAll<HTMLAnchorElement>('.toc a')].map((a) => [a.hash.slice(1), a]));
+  const io = new IntersectionObserver((es) => es.forEach((e) => {
+    if (e.isIntersecting) { links.forEach((a) => a.classList.remove('here')); links.get(e.target.id)?.classList.add('here'); }
+  }), { rootMargin: '-15% 0px -70% 0px' });
+  document.querySelectorAll('.prose h2[id]').forEach((h) => io.observe(h));
 
-<script is:inline>
-  document.querySelectorAll('.prose pre.astro-code').forEach((pre) => {
-    const el = pre;
-    el.style.position = 'relative';
-    const btn = document.createElement('button');
-    btn.setAttribute('aria-label', 'Copy code');
-    btn.innerHTML = '<i class="ti ti-copy"></i>';
-    btn.style.cssText =
-      'position:absolute;top:8px;right:8px;padding:4px 8px;font-size:13px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text-muted);cursor:pointer;line-height:1;';
-    btn.addEventListener('click', () => {
-      const code = el.querySelector('code');
-      navigator.clipboard.writeText(code ? code.innerText : el.innerText);
-      btn.innerHTML = '<i class="ti ti-check"></i>';
-      setTimeout(() => (btn.innerHTML = '<i class="ti ti-copy"></i>'), 1500);
-    });
-    el.appendChild(btn);
+  document.querySelectorAll<HTMLElement>('.prose pre.astro-code').forEach((pre) => {
+    const box = document.createElement('div');
+    box.style.position = 'relative'; pre.replaceWith(box); box.append(pre);
+    const b = document.createElement('button');
+    b.textContent = 'Copy';
+    b.style.cssText = 'position:absolute;top:6px;right:6px;min-height:32px;padding:0 10px;font:600 13px var(--font-sans);background:var(--bg);color:var(--text);border:1px solid var(--control);border-radius:3px';
+    b.onclick = async () => {
+      try { await navigator.clipboard.writeText(pre.innerText); b.textContent = 'Copied'; } catch { b.textContent = 'Select and copy'; }
+      setTimeout(() => (b.textContent = 'Copy'), 1500);
+    };
+    box.append(b);
   });
+
+  const nodes = document.querySelectorAll<HTMLElement>('pre.mermaid');
+  if (nodes.length) {
+    const url = 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    import(/* @vite-ignore */ url).then(async ({ default: m }) => {
+      m.initialize({ startOnLoad: false, theme: document.documentElement.dataset.theme === 'dark' ? 'dark' : 'neutral', fontFamily: 'inherit' });
+      await m.run({ nodes });
+    }).catch((e) => console.error('mermaid render failed', e));
+  }
 </script>

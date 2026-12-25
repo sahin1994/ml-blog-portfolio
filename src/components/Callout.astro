@@ -1,42 +1,15 @@
 ---
-interface Props {
-  type?: 'note' | 'warning' | 'tip';
-  title?: string;
-}
+interface Props { type?: 'note' | 'warning' | 'tip'; title?: string }
 const { type = 'note', title } = Astro.props;
-
-const map = {
-  note: { color: 'accent', icon: 'ti-info-circle', label: 'Note' },
-  warning: { color: 'warning', icon: 'ti-alert-triangle', label: 'Watch out' },
-  tip: { color: 'success', icon: 'ti-bulb', label: 'Tip' },
-} as const;
-const c = map[type];
+const label = { note: 'Note', warning: 'Watch out', tip: 'Tip' }[type];
 ---
-
-<div
-  class="my-5 py-3.5 pr-4 pl-4"
-  style={`background: var(--${c.color}-bg); border-left: 3px solid var(--${c.color})`}
->
-  <p
-    class="mb-1 flex items-center gap-1.5 text-[13px] font-medium"
-    style={`color: var(--${c.color}-text)`}
-  >
-    <i class={`ti ${c.icon}`} aria-hidden="true"></i>
-    {title ?? c.label}
-  </p>
-  <div class="callout-body text-sm leading-relaxed">
-    <slot />
-  </div>
-</div>
-
+<aside class:list={['callout', type]}>
+  <p class="callout-title">{title ?? label}</p>
+  <div class="callout-body"><slot /></div>
+</aside>
 <style is:global>
-  .callout-body > :first-child { margin-top: 0; }
-  .callout-body > :last-child { margin-bottom: 0; }
-  .callout-body code {
-    font-family: var(--font-mono);
-    font-size: 0.85em;
-    background: color-mix(in srgb, var(--text) 8%, transparent);
-    padding: 0.1em 0.4em;
-    border-radius: 5px;
-  }
+  .callout { background: var(--surface-1); padding: 1rem 1.25rem; font-family: var(--font-sans); font-size: 1rem; line-height: 1.6; }
+  .callout.warning { box-shadow: inset 0 4px 0 var(--mark); }
+  .callout-title { font-weight: 700; margin-bottom: 0.25rem; }
+  .callout-body > * + * { margin-top: 0.75rem; }
 </style>

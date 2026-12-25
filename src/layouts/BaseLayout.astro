@@ -1,22 +1,20 @@
 ---
+import '@fontsource-variable/schibsted-grotesk/wght.css';
+import '@fontsource-variable/literata/wght.css';
+import '@fontsource-variable/literata/wght-italic.css';
+import '@fontsource-variable/jetbrains-mono/wght.css';
 import '../styles/global.css';
-import 'katex/dist/katex.min.css';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import Search from '../components/Search.astro';
 import { SITE } from '../consts';
 
-interface Props {
-  title?: string;
-  description?: string;
-}
-
-const { title, description = SITE.description } = Astro.props;
-const pageTitle = title ? `${title} — ${SITE.name}` : SITE.title;
-const ogImage = new URL('/og.svg', Astro.site).href;
+interface Props { title?: string; description?: string; type?: 'website' | 'article' }
+const { title, description = SITE.description, type = 'website' } = Astro.props;
+const pageTitle = title ? `${title} | ${SITE.name}` : SITE.title;
+const ogImage = new URL('/og.png', Astro.site).href;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 ---
-
 <!doctype html>
 <html lang="en">
   <head>
@@ -27,53 +25,23 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
     <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="alternate" type="application/rss+xml" title={SITE.name} href="/rss.xml" />
-    <meta property="og:title" content={pageTitle} />
+    <meta property="og:title" content={title ?? SITE.title} />
     <meta property="og:description" content={description} />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={type} />
     <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
     <meta property="og:url" content={canonical} />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:image" content={ogImage} />
-
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&family=JetBrains+Mono:wght@400;500&display=swap"
-      rel="stylesheet"
-    />
-    <link
-      rel="stylesheet"
-      href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.31.0/dist/tabler-icons.min.css"
-    />
-
     <script is:inline>
-      const stored = localStorage.getItem('theme');
-      const theme =
-        stored ||
-        (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-      document.documentElement.setAttribute('data-theme', theme);
+      document.documentElement.setAttribute('data-theme',
+        localStorage.getItem('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
     </script>
   </head>
   <body>
     <Nav />
-    <main>
-      <slot />
-    </main>
+    <main id="main"><slot /></main>
     <Footer />
     <Search />
-
-    <script type="module" is:inline>
-      const nodes = document.querySelectorAll('pre.mermaid');
-      if (nodes.length) {
-        try {
-          const { default: mermaid } = await import('https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs');
-          const dark = document.documentElement.getAttribute('data-theme') === 'dark';
-          mermaid.initialize({ startOnLoad: false, theme: dark ? 'dark' : 'neutral', fontFamily: 'inherit' });
-          await mermaid.run({ nodes });
-        } catch (e) {
-          console.error('mermaid render failed', e);
-        }
-      }
-    </script>
   </body>
 </html>
